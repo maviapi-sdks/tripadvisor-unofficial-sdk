@@ -65,401 +65,458 @@ func New(apiKey string) *Client {
 	}
 }
 
-// Attractions: Top attractions / things to do for a location (geo_id).
+// Attractions: Top attractions / things to do in a location, in the site's traveler-favorite order,
+// 30 per page: rank, id, name, URL, rating, review count, category, price teaser,
+// description, coordinates and image, plus the location's geo_id.
 //
-// Each successful request uses 1 credit for every 30 rows it returns (at least 1
-// credit).
-//
-// Parameters:
-//
-//   - geo (string, required): TripAdvisor geo_id from /search
-//   - page (integer): 1-based source page (30 results each)
-//   - limit (integer): Max items returned from the page
-//   - offset (integer): Item offset within the page
-//   - refresh (boolean): Bypass and repopulate the cache
-func (c *Client) Attractions(ctx context.Context, params Params) (json.RawMessage, error) {
-	return c.get(ctx, "/attractions", params, "geo")
-}
-
-// AttractionsV2: Attractions for a location (geo_id), 30 per page with working pagination, an
-// optional category filter, categories and tags as id/name arrays and a description
-// when available.
-//
-// Each successful request uses 1 credit for every 30 rows it returns (at least 1
-// credit).
+// Each successful request uses 5 credits.
 //
 // Parameters:
 //
-//   - geo (string, required): TripAdvisor geo_id from /search
-//   - page (integer): 1-based source page, 30 attractions each (page N returns ranks
-//     30*(N-1)+1 to 30*N)
-//   - category (string): Optional attraction category id: 47 Sights & Landmarks, 49
-//     Museums, 57 Nature & Parks, 56 Fun & Games, 20 Nightlife, 40 Spas & Wellness, 41
-//     Classes & Workshops, 48 Zoos & Aquariums, 52 Water & Amusement Parks, 53 Casinos
-//     & Gambling, 55 Boat Tours & Water Sports. The ids the geo offers are listed in
-//     data.available_categories. One of: 47, 49, 57, 56, 20, 40, 41, 48, 52, 53, 55
-//   - limit (integer): Max items returned from the page
-//   - offset (integer): Item offset within the page
-//   - refresh (boolean): Bypass and repopulate the cache
-func (c *Client) AttractionsV2(ctx context.Context, params Params) (json.RawMessage, error) {
-	return c.get(ctx, "/attractions-v2", params, "geo")
-}
-
-// Explore: Trip planner in one call: a place name (or geo_id) is resolved to its location, then
-// its attractions, hotels or restaurants (kind) are listed 30 per page, optionally
-// with the first page of reviews for the top N results. Ambiguous names answer 400
-// with the candidates.
-//
-// Each successful request uses 1 credit for every 30 rows it returns (at least 1
-// credit).
-//
-// Parameters:
-//
-//   - q (string, required): A place name (city, region or country), qualified with its
-//     region or country when several places share the name ("Paris, France", "Paris,
-//     Texas"), or a numeric geo_id. Case and accents are ignored. An ambiguous or
-//     unknown name answers 400 with the candidate places
-//   - kind (string): What to list for the place. One of: attractions, hotels,
-//     restaurants
-//   - reviews (integer): Attach the first page of reviews (15) to the top N results of
-//     the page; 0 for none. A review lookup that fails leaves that result's reviews
-//     null. One of: 0, 1, 2, 3, 4, 5
+//   - geo (string): TripAdvisor geo_id of the city, region or country (from /search),
+//     e.g. 187147 for Paris
 //   - page (integer): 1-based page of 30 results (page N holds ranks 30*(N-1)+1 to
-//     30*N); up to 333 for restaurants, 1000 otherwise
-//   - limit (integer): Max items returned from the page
-//   - offset (integer): Item offset within the page
-//   - refresh (boolean): Bypass and repopulate the cache
+//     30*N)
+//   - limit (integer): Rows in one page, 1 to 200 (default 50)
+//   - offset (integer): Rows to skip before the page starts (default 0)
+//   - undefined (string)
+//   - undefined (string)
+//   - undefined (string)
+func (c *Client) Attractions(ctx context.Context, params Params) (json.RawMessage, error) {
+	return c.get(ctx, "/attractions", params)
+}
+
+// AttractionsV2: Reviewed attractions in a location, in the site's traveler-favorite order,
+// optionally limited to one category; each page covers 30 site ranks, and attractions
+// that have no reviews yet are left out (so a page can hold fewer than 30). Each row
+// has rank, id, name, URL, rating, review count, type string, price teaser,
+// description, coordinates, image, top-level categories, type tags (id/name) and
+// neighborhood. Also returns the total count, whether a next page exists and the
+// categories the location offers with their counts.
+//
+// Each successful request uses 5 credits.
+//
+// Parameters:
+//
+//   - geo (string): TripAdvisor geo_id of the city, region or country (from /search),
+//     e.g. 293974 for Istanbul
+//   - page (integer): 1-based page of 30 site ranks (page N covers ranks 30*(N-1)+1 to
+//     30*N)
+//   - category (string): optional category id: 47 Sights & Landmarks, 49 Museums, 57
+//     Nature & Parks, 56 Fun & Games, 20 Nightlife, 40 Spas & Wellness, 41 Classes &
+//     Workshops, 48 Zoos & Aquariums, 52 Water & Amusement Parks, 53 Casinos &
+//     Gambling, 55 Boat Tours & Water Sports
+//   - limit (integer): Rows in one page, 1 to 200 (default 50)
+//   - offset (integer): Rows to skip before the page starts (default 0)
+//   - undefined (string)
+//   - undefined (string)
+//   - undefined (string)
+func (c *Client) AttractionsV2(ctx context.Context, params Params) (json.RawMessage, error) {
+	return c.get(ctx, "/attractions-v2", params)
+}
+
+// Explore: Trip planner in one call: a place name (or geo_id) is resolved to its TripAdvisor
+// location, then its attractions, hotels or restaurants are listed 30 per page in the
+// site's order (the rows of /attractions-v2, /hotels or /restaurants-v2 plus type and
+// geo_id), optionally with the newest 15 reviews attached to the top N rows. An
+// ambiguous or unknown name answers 400 with the candidate places.
+//
+// Each successful request uses 5 credits.
+//
+// Parameters:
+//
+//   - q (string): place name (city, region or country), qualified with its region or
+//     country when several places share the name ("Paris, France", "Paris, Texas"), or
+//     a numeric geo_id; case and accents are ignored
+//   - kind (string): what to list: attractions, hotels or restaurants. One of:
+//     attractions, hotels, restaurants
+//   - reviews (integer): attach the first page of reviews (15) to the top N rows of
+//     the page, 0 to 5; a failed lookup leaves that row's reviews null
+//   - page (integer): 1-based page of 30 (page N holds ranks 30*(N-1)+1 to 30*N); up
+//     to 333 for restaurants, 1000 otherwise
+//   - limit (integer): Rows in one page, 1 to 200 (default 50)
+//   - offset (integer): Rows to skip before the page starts (default 0)
+//   - undefined (string)
+//   - undefined (string)
+//   - undefined (string)
 func (c *Client) Explore(ctx context.Context, params Params) (json.RawMessage, error) {
-	return c.get(ctx, "/explore", params, "q")
+	return c.get(ctx, "/explore", params)
 }
 
-// HotelOffers: Live date-driven hotel price offers for a location (geo_id).
+// HotelOffers: Live hotel price offers for a location and stay, the first 30 hotels in the site's
+// traveler-ranked order: id, name, URL, rating, review count, lowest partner offer and
+// the featured partner's offer (nightly, in USD, as the site shows them), award, image
+// and neighborhood.
 //
-// Each successful request uses 1 credit for every 30 rows it returns (at least 1
-// credit).
+// Each successful request uses 5 credits.
 //
 // Parameters:
 //
-//   - geo (string, required): TripAdvisor geo_id from /search
-//   - checkInDate (string, required): Check-in date (YYYY-MM-DD)
-//   - checkOutDate (string, required): Check-out date (YYYY-MM-DD)
-//   - adults (integer): Number of adults
-//   - rooms (integer): Number of rooms
-//   - childrenAges (string): Comma-separated children ages, e.g. 4,9
-//   - refresh (boolean): Bypass and repopulate the cache
+//   - geo (string): TripAdvisor geo_id (from /search), e.g. 187147 for Paris
+//   - checkInDate (string): check-in date, YYYY-MM-DD (default: 30 days from today)
+//   - checkOutDate (string): check-out date, YYYY-MM-DD (default: check-in + 2 nights)
+//   - adults (integer): number of adults
+//   - rooms (integer): number of rooms
+//   - childrenAges (string): comma-separated children ages, e.g. 4,9
+//   - limit (integer): Rows in one page, 1 to 200 (default 50)
+//   - offset (integer): Rows to skip before the page starts (default 0)
+//   - undefined (string)
+//   - undefined (string)
+//   - undefined (string)
 func (c *Client) HotelOffers(ctx context.Context, params Params) (json.RawMessage, error) {
-	return c.get(ctx, "/hotel-offers", params, "geo", "checkInDate", "checkOutDate")
+	return c.get(ctx, "/hotel-offers", params)
 }
 
-// HotelOffersV2: Live, dated hotel offers for a location (geo_id), paged through every hotel the site
-// lists: offset reaches data.total (the site's own hotel count), limit up to 100.
-// Optional currency and sort.
+// HotelOffersV2: Live, dated hotel offers for a location: every hotel the location lists, in the
+// chosen order (sponsored placements left out), each with rank, id, name, URL, rating,
+// review count, lowest partner offer and featured partner offer (nightly price incl.
+// mandatory fees, formatted in the requested currency; null when no partner has
+// availability), award, image and neighborhood. Also returns the site's hotel count
+// for the location and whether partner offers had finished loading.
 //
-// Each successful request uses 1 credit for every 100 rows it returns (at least 1
-// credit).
+// Each successful request uses 5 credits.
 //
 // Parameters:
 //
-//   - geo (string, required): TripAdvisor geo_id from /search (e.g. 187147 Paris,
-//     60763 New York City)
-//   - checkInDate (string): Check-in date (YYYY-MM-DD, today or later). Default: 30
-//     days from today
-//   - checkOutDate (string): Check-out date (YYYY-MM-DD, after checkInDate). Default:
-//     checkInDate + 2 nights
-//   - adults (integer): Number of adults (1-16)
-//   - rooms (integer): Number of rooms (1-8)
-//   - childrenAges (string): Comma-separated children ages 0-17, e.g. 4,9
-//   - currency (string): ISO 4217 currency the offers are priced in (e.g. USD, EUR,
-//     GBP, TRY)
-//   - sort (string): Order of the list: POPULARITY (traveler ranked), BEST_VALUE,
-//     PRICE_LOW_TO_HIGH or DISTANCE (to the city center). One of: POPULARITY,
-//     BEST_VALUE, PRICE_LOW_TO_HIGH, DISTANCE
-//   - limit (integer): Hotels per page (1-100)
-//   - offset (integer): Hotels to skip; walk it up to pagination.total to reach every
-//     hotel of the location
-//   - refresh (boolean): Bypass and repopulate the cache
+//   - geo (string): TripAdvisor geo_id (from /search), e.g. 187147 Paris, 60763 New
+//     York City
+//   - checkInDate (string): check-in date, YYYY-MM-DD, today or later (default: 30
+//     days from today)
+//   - checkOutDate (string): check-out date, YYYY-MM-DD, after checkInDate (default:
+//     checkInDate + 2 nights)
+//   - adults (integer): number of adults (1-16)
+//   - rooms (integer): number of rooms (1-8)
+//   - childrenAges (string): comma-separated children ages 0-17, e.g. 4,9
+//   - currency (string): ISO 4217 currency code for the prices, e.g. USD, EUR, GBP,
+//     TRY
+//   - sort (string): POPULARITY (traveler ranked), BEST_VALUE, PRICE_LOW_TO_HIGH or
+//     DISTANCE (to the city center). One of: POPULARITY, BEST_VALUE,
+//     PRICE_LOW_TO_HIGH, DISTANCE
+//   - limit (integer): Rows in one page, 1 to 100 (default 30)
+//   - offset (integer): Rows to skip before the page starts (default 0)
+//   - undefined (string)
+//   - undefined (string)
+//   - undefined (string)
 func (c *Client) HotelOffersV2(ctx context.Context, params Params) (json.RawMessage, error) {
-	return c.get(ctx, "/hotel-offers-v2", params, "geo")
+	return c.get(ctx, "/hotel-offers-v2", params)
 }
 
-// Hotels: Hotels / accommodation for a location (geo_id), 30 per page.
+// Hotels: Hotels and other lodging in a location, 30 per page in the site's traveler-ranked
+// order (sponsored placements left out): rank, id, name, URL, rating, review count,
+// typical undated USD nightly price band, category ranking, accommodation type, phone,
+// address, coordinates, neighborhood, highlighted amenities, award and image. Also
+// returns the total number of hotels the location holds.
 //
-// Each successful request uses 1 credit for every 30 rows it returns (at least 1
-// credit).
+// Each successful request uses 5 credits.
 //
 // Parameters:
 //
-//   - geo (string, required): TripAdvisor geo_id from /search
-//   - page (integer): 1-based source page (30 results each)
-//   - limit (integer): Max items returned from the page
-//   - offset (integer): Item offset within the page
-//   - refresh (boolean): Bypass and repopulate the cache
+//   - geo (string): TripAdvisor geo_id of the city, region or country (from /search),
+//     e.g. 187147 for Paris
+//   - page (integer): 1-based page of 30 results (page N holds ranks 30*(N-1)+1 to
+//     30*N)
+//   - limit (integer): Rows in one page, 1 to 200 (default 50)
+//   - offset (integer): Rows to skip before the page starts (default 0)
+//   - undefined (string)
+//   - undefined (string)
+//   - undefined (string)
 func (c *Client) Hotels(ctx context.Context, params Params) (json.RawMessage, error) {
-	return c.get(ctx, "/hotels", params, "geo")
+	return c.get(ctx, "/hotels", params)
 }
 
-// HotelsAll: ALL hotels under a location (geo_id) in one call, up to ?limit (100/250/1000).
+// HotelsAll: Up to the first 1000 hotels of a location in one call, in the site's traveler-ranked
+// order (sponsored placements left out), with the same fields as /hotels, plus the
+// location's total hotel count (which may exceed what is returned).
 //
-// Each successful request uses 1 credit for every 250 rows it returns (at least 1
-// credit).
+// Each successful request uses 5 credits.
 //
 // Parameters:
 //
-//   - geo (string, required): TripAdvisor geo_id from /search
-//   - limit (integer): How many hotels to return, e.g. 100 / 250 / 1000 (max 1000).
-//     The full set (up to 1000) is fetched and cached per geo; ?limit slices it
-//   - offset (integer): Offset within the fetched set
-//   - refresh (boolean): Bypass and repopulate the cache
+//   - geo (string): TripAdvisor geo_id of the city, region or country (from /search),
+//     e.g. 187147 for Paris
+//   - limit (integer): Rows in one page, 1 to 1000 (default 100)
+//   - offset (integer): Rows to skip before the page starts (default 0)
+//   - undefined (string)
+//   - undefined (string)
+//   - undefined (string)
 func (c *Client) HotelsAll(ctx context.Context, params Params) (json.RawMessage, error) {
-	return c.get(ctx, "/hotels-all", params, "geo")
+	return c.get(ctx, "/hotels-all", params)
 }
 
-// Photos: Photo gallery of one place (hotel/restaurant/attraction) by detail id, with the
-// total photo count.
+// Photos: The first 100 photos of one place (hotel, restaurant or attraction) in the site's
+// gallery order, with the place's total photo count: photo id, largest rendition URL
+// and size, caption, author, author profile, who supplied it (TRAVELER, OWNER,
+// MANAGEMENT, ...) and upload time.
 //
-// Each successful request uses 1 credit for every 100 rows it returns (at least 1
-// credit).
+// Each successful request uses 5 credits.
 //
 // Parameters:
 //
-//   - id (string, required): TripAdvisor detail id of a hotel, restaurant or
-//     attraction (the id the list endpoints return, the d<id> in a place URL)
-//   - limit (integer): Photos per page (1-30)
-//   - offset (integer): Photo offset within the gallery's first 100 photos
-//   - refresh (boolean): Bypass and repopulate the cache
+//   - id (string): TripAdvisor place id (the id the list endpoints return, the d<id>
+//     in a place URL), e.g. 294555
+//   - limit (integer): Rows in one page, 1 to 30 (default 10)
+//   - offset (integer): Rows to skip before the page starts (default 0)
+//   - undefined (string)
+//   - undefined (string)
+//   - undefined (string)
 func (c *Client) Photos(ctx context.Context, params Params) (json.RawMessage, error) {
-	return c.get(ctx, "/photos", params, "id")
+	return c.get(ctx, "/photos", params)
 }
 
-// PhotosV2: The full photo gallery of one place (hotel/restaurant/attraction) by detail id, with
-// the total photo count: offset reaches the total, limit up to the site's own per-call
-// maximum (100).
+// PhotosV2: The photo gallery of one place (hotel, restaurant or attraction), up to 100 photos
+// in the site's gallery order, with the place's total photo count: photo id, largest
+// rendition URL and size, caption, author, author profile, who supplied it (TRAVELER,
+// OWNER, MANAGEMENT, ...) and upload time.
 //
-// Each successful request uses 1 credit for every 100 rows it returns (at least 1
-// credit).
+// Each successful request uses 5 credits.
 //
 // Parameters:
 //
-//   - id (string, required): TripAdvisor detail id of a hotel, restaurant or
-//     attraction (the id the list endpoints return, the d<id> in a place URL)
-//   - limit (integer): Photos per call, up to the site's own per-call maximum (100)
-//   - offset (integer): Photo offset within the whole gallery; valid up to data.total
-//   - refresh (boolean): Bypass and repopulate the cache
+//   - id (string): TripAdvisor place id (the id the list endpoints return, the d<id>
+//     in a place URL), e.g. 250927
+//   - limit (integer): Rows in one page, 1 to 100 (default 100)
+//   - offset (integer): Rows to skip before the page starts (default 0)
+//   - undefined (string)
+//   - undefined (string)
+//   - undefined (string)
 func (c *Client) PhotosV2(ctx context.Context, params Params) (json.RawMessage, error) {
-	return c.get(ctx, "/photos-v2", params, "id")
+	return c.get(ctx, "/photos-v2", params)
 }
 
-// Place: Full detail for one TripAdvisor place (hotel/restaurant/attraction) by detail id:
-// name, rating, review count, ranking, address, coordinates, phone, price level,
-// description, photo count, image, plus amenities (hotels), cuisines (restaurants),
-// opening hours and category. Works for any place id, inside or outside its geo's
-// lists.
+// Place: Full detail for one place (hotel, restaurant or attraction): name, rating, review
+// count, ranking in its city, price level, description, photo count, phone, address,
+// coordinates, image, URL, plus amenities (hotels), cuisines (restaurants), opening
+// hours and category. Works for any place id.
+//
+// Each successful request uses 5 credits.
 //
 // Parameters:
 //
-//   - id (string, required): TripAdvisor detail id (the `id` field from a list
-//     endpoint)
-//   - geo (string, required): TripAdvisor geo_id the place belongs to (the `geo_id` of
-//     a list row). Used to find the place's list row for ranking and amenities; a
-//     place outside that list is still answered
-//   - type (string, required): Place type: hotel, restaurant or attraction. One of:
-//     hotel, restaurant, attraction
-//   - refresh (boolean): Bypass and repopulate the cache
+//   - id (string): TripAdvisor place id (the id field of a list row, the d<id> in a
+//     place URL), e.g. 250927
+//   - geo (string): geo_id of the city the place belongs to (the geo_id of a list
+//     row), e.g. 187147; used to locate the place's list row when its own page does
+//     not say
+//   - type (string): hotel, restaurant or attraction; the place's real type wins when
+//     they differ. One of: hotel, restaurant, attraction
+//   - undefined (string)
 func (c *Client) Place(ctx context.Context, params Params) (json.RawMessage, error) {
-	return c.get(ctx, "/place", params, "id", "geo", "type")
+	return c.get(ctx, "/place", params)
 }
 
-// PlacesBatch: Full detail for up to 50 places in one call: one record per id in the order given,
-// with name, coordinates, address, website, phone, opening hours, categories, rating,
-// review count, description and photos. An id that fails gives an error row instead of
-// failing the call.
+// PlacesBatch: Full detail for up to 50 places in one call, one record per id in the order given:
+// type, name, geo_id, rating, review count, ranking, price level, description, photo
+// count, phone, website, address, coordinates, image, URL, categories, cuisines,
+// opening hours, category and the first photos. An id that fails gives {id,
+// error:{code, message}} instead (codes: invalid_id, not_found, not_a_place,
+// upstream_error).
+//
+// Each successful request uses 5 credits.
 //
 // Parameters:
 //
-//   - ids (string, required): Comma list of up to 50 TripAdvisor place ids (the id of
-//     a hotel, restaurant or attraction from any list endpoint). Records come back in
-//     this order, one per id
-//   - photos (integer): Photos per place (0 to 20; 0 leaves them out)
-//   - limit (integer): Records per page (1-50)
-//   - offset (integer): Records to skip
-//   - refresh (boolean): Bypass and repopulate the cache
+//   - ids (string): comma list of up to 50 TripAdvisor place ids (hotels, restaurants
+//     or attractions from any list endpoint)
+//   - photos (integer): photos per place, 0 to 20 (0 leaves them out)
+//   - limit (integer): Rows in one page, 1 to 50 (default 50)
+//   - offset (integer): Rows to skip before the page starts (default 0)
+//   - undefined (string)
+//   - undefined (string)
+//   - undefined (string)
 func (c *Client) PlacesBatch(ctx context.Context, params Params) (json.RawMessage, error) {
-	return c.get(ctx, "/places-batch", params, "ids")
+	return c.get(ctx, "/places-batch", params)
 }
 
 // PlacesBatchV2: Same as /places-batch, plus where each place's coordinates came from:
-// coordinates.source (place_page, map_pin or city_centre) and coordinates.precise
-// (true only for the place page or map pin). Tours and places the site never pinned
-// get their city centre, marked not precise.
+// coordinates.source is place_page (the place's own page) or city_centre (the centre
+// of its city, for tours and places the site never pinned), and coordinates.precise is
+// true only for place_page.
+//
+// Each successful request uses 5 credits.
 //
 // Parameters:
 //
-//   - ids (string, required): Comma list of up to 50 TripAdvisor place ids (the id of
-//     a hotel, restaurant or attraction from any list endpoint). Records come back in
-//     this order, one per id
-//   - photos (integer): Photos per place (0 to 20; 0 leaves them out)
-//   - limit (integer): Records per page (1-50)
-//   - offset (integer): Records to skip
-//   - refresh (boolean): Bypass and repopulate the cache
+//   - ids (string): comma list of up to 50 TripAdvisor place ids (hotels, restaurants
+//     or attractions from any list endpoint)
+//   - photos (integer): photos per place, 0 to 20 (0 leaves them out)
+//   - limit (integer): Rows in one page, 1 to 50 (default 50)
+//   - offset (integer): Rows to skip before the page starts (default 0)
+//   - undefined (string)
+//   - undefined (string)
+//   - undefined (string)
 func (c *Client) PlacesBatchV2(ctx context.Context, params Params) (json.RawMessage, error) {
-	return c.get(ctx, "/places-batch-v2", params, "ids")
+	return c.get(ctx, "/places-batch-v2", params)
 }
 
-// PlacesInArea: Places inside a map box (north, south, east, west): attractions, restaurants or
-// hotels, with coordinates, rating, ranking, price level, categories, website, phone,
-// opening hours, address and a thumbnail.
+// PlacesInArea: Places inside a map box, in the site's order (up to 750 attractions or restaurants,
+// up to 100 hotels): attractions, restaurants or hotels, each with id, name, geo_id,
+// URL, coordinates, rating, review count, categories and award; restaurants and hotels
+// also carry ranking, price level, phone, address and a thumbnail, restaurants their
+// website and opening hours. Also returns how many places the box holds and whether
+// the site capped that count (750 for attractions and restaurants: zoom in for the
+// rest).
 //
-// Each successful request uses 1 credit for every 100 rows it returns (at least 1
-// credit).
+// Each successful request uses 5 credits.
 //
 // Parameters:
 //
-//   - north (number, required): Northern edge of the map box, latitude in decimal
-//     degrees (-90 to 90, above south)
-//   - south (number, required): Southern edge of the map box, latitude in decimal
-//     degrees (-90 to 90)
-//   - east (number, required): Eastern edge of the map box, longitude in decimal
-//     degrees (-180 to 180, above west; split a box that crosses the 180th meridian)
-//   - west (number, required): Western edge of the map box, longitude in decimal
-//     degrees (-180 to 180)
-//   - type (string): Kind of place to list. One of: attractions, restaurants, hotels
-//   - limit (integer): Places per page (1-100)
-//   - offset (integer): Places to skip; walk it up to pagination.total. Attractions
-//     and restaurants: the site returns at most 750 per box (data.capped), so zoom in
-//     or split the box to reach more
-//   - refresh (boolean): Bypass and repopulate the cache
+//   - north (number): northern edge, latitude in decimal degrees (-90 to 90, above
+//     south)
+//   - south (number): southern edge, latitude in decimal degrees (-90 to 90)
+//   - east (number): eastern edge, longitude in decimal degrees (-180 to 180, above
+//     west; split a box that crosses the 180th meridian)
+//   - west (number): western edge, longitude in decimal degrees (-180 to 180)
+//   - type (string): attractions, restaurants or hotels. One of: attractions,
+//     restaurants, hotels
+//   - limit (integer): Rows in one page, 1 to 100 (default 50)
+//   - offset (integer): Rows to skip before the page starts (default 0)
+//   - undefined (string)
+//   - undefined (string)
+//   - undefined (string)
 func (c *Client) PlacesInArea(ctx context.Context, params Params) (json.RawMessage, error) {
-	return c.get(ctx, "/places-in-area", params, "north", "south", "east", "west")
+	return c.get(ctx, "/places-in-area", params)
 }
 
-// Restaurants: Restaurants / eateries for a location (geo_id).
+// Restaurants: Restaurants in a location, 30 per page in the site's highest-rated order: rank, id,
+// name, URL, rating, review count, price range, cuisines, phone, address, coordinates,
+// image and whether it takes reservations. Also returns the total number of
+// restaurants the location lists.
 //
-// Each successful request uses 1 credit for every 30 rows it returns (at least 1
-// credit).
+// Each successful request uses 5 credits.
 //
 // Parameters:
 //
-//   - geo (string, required): TripAdvisor geo_id from /search
-//   - page (integer): 1-based source page (30 results each)
-//   - limit (integer): Max items returned from the page
-//   - offset (integer): Item offset within the page
-//   - refresh (boolean): Bypass and repopulate the cache
+//   - geo (string): TripAdvisor geo_id of a city (from /search), e.g. 187147 for Paris
+//   - page (integer): 1-based page of 30 results (page N holds ranks 30*(N-1)+1 to
+//     30*N)
+//   - limit (integer): Rows in one page, 1 to 200 (default 50)
+//   - offset (integer): Rows to skip before the page starts (default 0)
+//   - undefined (string)
+//   - undefined (string)
+//   - undefined (string)
 func (c *Client) Restaurants(ctx context.Context, params Params) (json.RawMessage, error) {
-	return c.get(ctx, "/restaurants", params, "geo")
+	return c.get(ctx, "/restaurants", params)
 }
 
-// RestaurantsV2: Restaurants for a location (geo_id), 30 per page with working pagination, optional
-// cuisine and price range filters, and weekly opening hours when available.
+// RestaurantsV2: Restaurants in a location, 30 per page in the site's highest-rated order, optionally
+// filtered by cuisine and price range. Each row has rank, id, name, URL, rating,
+// review count, price range, cuisines, phone, address, coordinates, image,
+// reservations flag and opening hours per day (mon..sun, each a list of {open, close}
+// slots as HH:MM, empty when closed). Also returns the total matching count, whether a
+// next page exists and the cuisines and price ranges the location offers with their
+// counts.
 //
-// Each successful request uses 1 credit for every 30 rows it returns (at least 1
-// credit).
+// Each successful request uses 5 credits.
 //
 // Parameters:
 //
-//   - geo (string, required): TripAdvisor geo_id from /search
-//   - page (integer): 1-based page, 30 restaurants each (page N returns ranks
-//     30*(N-1)+1 to 30*N, the next 30 distinct restaurants)
-//   - cuisine (string): Optional cuisine filter: a cuisine name or id (e.g. Seafood or
-//     10643, Turkish or 10663, Italian or 4617); comma-separate several to match any
-//     of them. The cuisines a geo offers are listed in data.available_cuisines
-//   - price (string): Optional price range filter: cheap (Cheap Eats, $), mid
-//     (Mid-range, $ - $$) or fine (Fine Dining, $$); comma-separate several (e.g.
-//     cheap,mid). One of: cheap, mid, fine
-//   - limit (integer): Max items returned from the page
-//   - offset (integer): Item offset within the page
-//   - refresh (boolean): Bypass and repopulate the cache
+//   - geo (string): TripAdvisor geo_id of a city (from /search), e.g. 293974 for
+//     Istanbul
+//   - page (integer): 1-based page of 30 (page N returns ranks 30*(N-1)+1 to 30*N)
+//   - cuisine (string): optional cuisine name or id (e.g. Seafood or 10643, Turkish or
+//     10663, Italian or 4617); comma-separate several to match any of them
+//   - price (string): optional price range: cheap (Cheap Eats), mid (Mid-range) or
+//     fine (Fine Dining); comma-separate several, e.g. cheap,mid
+//   - limit (integer): Rows in one page, 1 to 200 (default 50)
+//   - offset (integer): Rows to skip before the page starts (default 0)
+//   - undefined (string)
+//   - undefined (string)
+//   - undefined (string)
 func (c *Client) RestaurantsV2(ctx context.Context, params Params) (json.RawMessage, error) {
-	return c.get(ctx, "/restaurants-v2", params, "geo")
+	return c.get(ctx, "/restaurants-v2", params)
 }
 
-// Reviews: Traveler reviews for one place by detail id.
+// Reviews: Traveler reviews of one place (hotel, restaurant or attraction), newest first, 15
+// per page: id, rating, title, text, published date, stay/visit date (the site gives
+// the month; given as its last day), trip type, reviewer name, helpful votes and the
+// owner's response.
 //
-// Each successful request uses 1 credit for every 15 rows it returns (at least 1
-// credit).
+// Each successful request uses 5 credits.
 //
 // Parameters:
 //
-//   - id (string, required): TripAdvisor detail id (from a list endpoint)
-//   - geo (string): Ignored: accepted for compatibility with the other detail
-//     endpoints; reviews are looked up by id alone
-//   - type (string): Ignored: accepted for compatibility with the other detail
-//     endpoints; reviews are looked up by id alone. One of: hotel, restaurant,
-//     attraction
-//   - page (integer): 1-based page; ~18 reviews on page 1, deeper pages best-effort
-//     (10 each)
-//   - limit (integer): Max reviews returned
-//   - offset (integer): Review offset within the page
-//   - refresh (boolean): Bypass and repopulate the cache
+//   - id (string): TripAdvisor place id (the id from a list endpoint, the d<id> in a
+//     place URL), e.g. 250927
+//   - geo (string): optional geo_id of the place; when given it must be numeric
+//     (reviews are looked up by id)
+//   - type (string): optional place type (hotel, restaurant or attraction); reviews
+//     are looked up by id alone
+//   - page (integer): 1-based page of 15 reviews
+//   - limit (integer): Rows in one page, 1 to 200 (default 50)
+//   - offset (integer): Rows to skip before the page starts (default 0)
+//   - undefined (string)
+//   - undefined (string)
+//   - undefined (string)
 func (c *Client) Reviews(ctx context.Context, params Params) (json.RawMessage, error) {
-	return c.get(ctx, "/reviews", params, "id")
+	return c.get(ctx, "/reviews", params)
 }
 
-// Search: Geo search: resolve a place name to TripAdvisor locations (geo_id + coordinates).
+// Search: Resolve a place name to its 4 best-matching TripAdvisor geo locations (cities,
+// regions, countries), best first: geo_id, name, type, parent, coordinates and URL.
 //
-// Each successful request uses 1 credit for every 10 rows it returns (at least 1
-// credit).
+// Each successful request uses 5 credits.
 //
 // Parameters:
 //
-//   - q (string, required): Place name to resolve, e.g. a city or country
-//   - types (string): Ignored: accepted so older calls stay valid; results are not
-//     filtered by type. Use /search-v3?types= to filter
-//   - limit (integer): Max results per page
-//   - offset (integer): Result offset
-//   - refresh (boolean): Bypass and repopulate the cache
-func (c *Client) Search(ctx context.Context, params Params) (json.RawMessage, error) {
-	return c.get(ctx, "/search", params, "q")
-}
-
-// SearchV2: Geo search v2: resolve a place name to up to 10 TripAdvisor locations (geo_id +
-// coordinates + thumbnail), optionally biased toward a lat/lng point.
-//
-// Each successful request uses 1 credit for every 10 rows it returns (at least 1
-// credit).
-//
-// Parameters:
-//
-//   - q (string, required): Place or venue name to resolve, e.g. a city, landmark or
-//     hotel
-//   - lat (number): Optional latitude to bias results toward (give together with lng)
-//   - lng (number): Optional longitude to bias results toward (give together with lat)
-//   - types (string): Ignored: accepted so older calls stay valid; results are not
-//     filtered by type. Use /search-v3?types= to filter
-//   - limit (integer): Max results per page (the endpoint returns at most 10
-//     locations)
-//   - offset (integer): Result offset
-//   - refresh (boolean): Bypass and repopulate the cache
-func (c *Client) SearchV2(ctx context.Context, params Params) (json.RawMessage, error) {
-	return c.get(ctx, "/search-v2", params, "q")
-}
-
-// SearchV3: Geo search v3: resolve a place name to every TripAdvisor location the site's search
-// returns (geo_id + coordinates + thumbnail), optionally biased toward a lat/lng point
-// and filtered by kind with types; page with limit/offset.
-//
-// Each successful request uses 1 credit for every 20 rows it returns (at least 1
-// credit).
-//
-// Parameters:
-//
-//   - q (string, required): Place or venue name to resolve, e.g. a city, landmark or
-//     hotel
-//   - lat (number): Optional latitude to bias results toward (give together with lng)
-//   - lng (number): Optional longitude to bias results toward (give together with lat)
-//   - types (string): Optional filter by kind of place, a comma list of: geo,
+//   - q (string): place name to resolve, e.g. a city or country
+//   - types (string): optional comma list of kinds to search instead of geos (geo,
 //     accommodation, attraction, attraction_product, eatery, airline, ship,
-//     cruise_line (e.g. geo for cities and countries only, eatery,attraction for
-//     both). Omit it to get every kind. The filter keeps the ranking of the unfiltered
-//     list
-//   - limit (integer): Max results per page. No cap of its own: any value is accepted,
-//     and the list is bounded only by how many locations the site returns for the
-//     query (up to about 200). Omit it to get the whole list
-//   - offset (integer): Number of results to skip, to page through the list with limit
-//     (the site itself has no paging, so the whole list is fetched once and paged
-//     here)
-//   - refresh (boolean): Bypass and repopulate the cache
+//     cruise_line); omit for cities, regions and countries
+//   - limit (integer): Rows in one page, 1 to 200 (default 50)
+//   - offset (integer): Rows to skip before the page starts (default 0)
+//   - undefined (string)
+//   - undefined (string)
+//   - undefined (string)
+func (c *Client) Search(ctx context.Context, params Params) (json.RawMessage, error) {
+	return c.get(ctx, "/search", params)
+}
+
+// SearchV2: Resolve a place or venue name to up to 10 TripAdvisor locations of any kind (cities,
+// hotels, attractions, tours, restaurants, ...): id, name, type, parent, coordinates,
+// URL and a thumbnail, optionally ranked toward a lat/lng point.
+//
+// Each successful request uses 5 credits.
+//
+// Parameters:
+//
+//   - q (string): place or venue name, e.g. a city, landmark or hotel
+//   - lat (string): optional latitude to rank results near (give together with lng)
+//   - lng (string): optional longitude to rank results near (give together with lat)
+//   - types (string): optional comma list of kinds to search (geo, accommodation,
+//     attraction, attraction_product, eatery, airline, ship, cruise_line); omit for
+//     every kind
+//   - limit (integer): Rows in one page, 1 to 200 (default 50)
+//   - offset (integer): Rows to skip before the page starts (default 0)
+//   - undefined (string)
+//   - undefined (string)
+//   - undefined (string)
+func (c *Client) SearchV2(ctx context.Context, params Params) (json.RawMessage, error) {
+	return c.get(ctx, "/search-v2", params)
+}
+
+// SearchV3: Resolve a place or venue name to every TripAdvisor location the site's search
+// returns for it, up to 20 best matches of each kind, deduplicated and grouped by kind
+// in this order: cities and regions, hotels, attractions, tours, restaurants,
+// airlines, cruise ships, cruise lines. Each has id, name, type, parent, coordinates,
+// URL and a thumbnail; optionally ranked toward a lat/lng point and filtered by kind.
+//
+// Each successful request uses 5 credits.
+//
+// Parameters:
+//
+//   - q (string): place or venue name, e.g. a city, landmark or hotel
+//   - lat (string): optional latitude to rank results near (give together with lng)
+//   - lng (string): optional longitude to rank results near (give together with lat)
+//   - types (string): optional comma list of kinds to keep: geo, accommodation,
+//     attraction, attraction_product, eatery, airline, ship, cruise_line (e.g. geo for
+//     cities and countries only); the filter keeps the ranking of the unfiltered list
+//   - limit (integer): Rows in one page, 1 to 1000 (default 200)
+//   - offset (integer): Rows to skip before the page starts (default 0)
+//   - undefined (string)
+//   - undefined (string)
+//   - undefined (string)
 func (c *Client) SearchV3(ctx context.Context, params Params) (json.RawMessage, error) {
-	return c.get(ctx, "/search-v3", params, "q")
+	return c.get(ctx, "/search-v3", params)
 }
 
 func (c *Client) get(ctx context.Context, path string, params Params, required ...string) (json.RawMessage, error) {

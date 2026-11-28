@@ -29,210 +29,242 @@ export class TripadvisorClient {
   }
 
   /**
-   * Top attractions / things to do for a location (geo_id).
+   * Top attractions / things to do in a location, in the site's traveler-favorite order,
+   * 30 per page: rank, id, name, URL, rating, review count, category, price teaser,
+   * description, coordinates and image, plus the location's geo_id.
    *
-   * Each successful request uses 1 credit for every 30 rows it returns (at least 1
-   * credit).
+   * Each successful request uses 5 credits.
    */
-  attractions(params) {
-    return this.request("/attractions", params, ["geo"]);
+  attractions(params = {}) {
+    return this.request("/attractions", params, []);
   }
 
   /**
-   * Attractions for a location (geo_id), 30 per page with working pagination, an
-   * optional category filter, categories and tags as id/name arrays and a description
-   * when available.
+   * Reviewed attractions in a location, in the site's traveler-favorite order,
+   * optionally limited to one category; each page covers 30 site ranks, and attractions
+   * that have no reviews yet are left out (so a page can hold fewer than 30). Each row
+   * has rank, id, name, URL, rating, review count, type string, price teaser,
+   * description, coordinates, image, top-level categories, type tags (id/name) and
+   * neighborhood. Also returns the total count, whether a next page exists and the
+   * categories the location offers with their counts.
    *
-   * Each successful request uses 1 credit for every 30 rows it returns (at least 1
-   * credit).
+   * Each successful request uses 5 credits.
    */
-  attractionsV2(params) {
-    return this.request("/attractions-v2", params, ["geo"]);
+  attractionsV2(params = {}) {
+    return this.request("/attractions-v2", params, []);
   }
 
   /**
-   * Trip planner in one call: a place name (or geo_id) is resolved to its location, then
-   * its attractions, hotels or restaurants (kind) are listed 30 per page, optionally
-   * with the first page of reviews for the top N results. Ambiguous names answer 400
-   * with the candidates.
+   * Trip planner in one call: a place name (or geo_id) is resolved to its TripAdvisor
+   * location, then its attractions, hotels or restaurants are listed 30 per page in the
+   * site's order (the rows of /attractions-v2, /hotels or /restaurants-v2 plus type and
+   * geo_id), optionally with the newest 15 reviews attached to the top N rows. An
+   * ambiguous or unknown name answers 400 with the candidate places.
    *
-   * Each successful request uses 1 credit for every 30 rows it returns (at least 1
-   * credit).
+   * Each successful request uses 5 credits.
    */
-  explore(params) {
-    return this.request("/explore", params, ["q"]);
+  explore(params = {}) {
+    return this.request("/explore", params, []);
   }
 
   /**
-   * Live date-driven hotel price offers for a location (geo_id).
+   * Live hotel price offers for a location and stay, the first 30 hotels in the site's
+   * traveler-ranked order: id, name, URL, rating, review count, lowest partner offer and
+   * the featured partner's offer (nightly, in USD, as the site shows them), award, image
+   * and neighborhood.
    *
-   * Each successful request uses 1 credit for every 30 rows it returns (at least 1
-   * credit).
+   * Each successful request uses 5 credits.
    */
-  hotelOffers(params) {
-    return this.request("/hotel-offers", params, ["geo", "checkInDate", "checkOutDate"]);
+  hotelOffers(params = {}) {
+    return this.request("/hotel-offers", params, []);
   }
 
   /**
-   * Live, dated hotel offers for a location (geo_id), paged through every hotel the site
-   * lists: offset reaches data.total (the site's own hotel count), limit up to 100.
-   * Optional currency and sort.
+   * Live, dated hotel offers for a location: every hotel the location lists, in the
+   * chosen order (sponsored placements left out), each with rank, id, name, URL, rating,
+   * review count, lowest partner offer and featured partner offer (nightly price incl.
+   * mandatory fees, formatted in the requested currency; null when no partner has
+   * availability), award, image and neighborhood. Also returns the site's hotel count
+   * for the location and whether partner offers had finished loading.
    *
-   * Each successful request uses 1 credit for every 100 rows it returns (at least 1
-   * credit).
+   * Each successful request uses 5 credits.
    */
-  hotelOffersV2(params) {
-    return this.request("/hotel-offers-v2", params, ["geo"]);
+  hotelOffersV2(params = {}) {
+    return this.request("/hotel-offers-v2", params, []);
   }
 
   /**
-   * Hotels / accommodation for a location (geo_id), 30 per page.
+   * Hotels and other lodging in a location, 30 per page in the site's traveler-ranked
+   * order (sponsored placements left out): rank, id, name, URL, rating, review count,
+   * typical undated USD nightly price band, category ranking, accommodation type, phone,
+   * address, coordinates, neighborhood, highlighted amenities, award and image. Also
+   * returns the total number of hotels the location holds.
    *
-   * Each successful request uses 1 credit for every 30 rows it returns (at least 1
-   * credit).
+   * Each successful request uses 5 credits.
    */
-  hotels(params) {
-    return this.request("/hotels", params, ["geo"]);
+  hotels(params = {}) {
+    return this.request("/hotels", params, []);
   }
 
   /**
-   * ALL hotels under a location (geo_id) in one call, up to ?limit (100/250/1000).
+   * Up to the first 1000 hotels of a location in one call, in the site's traveler-ranked
+   * order (sponsored placements left out), with the same fields as /hotels, plus the
+   * location's total hotel count (which may exceed what is returned).
    *
-   * Each successful request uses 1 credit for every 250 rows it returns (at least 1
-   * credit).
+   * Each successful request uses 5 credits.
    */
-  hotelsAll(params) {
-    return this.request("/hotels-all", params, ["geo"]);
+  hotelsAll(params = {}) {
+    return this.request("/hotels-all", params, []);
   }
 
   /**
-   * Photo gallery of one place (hotel/restaurant/attraction) by detail id, with the
-   * total photo count.
+   * The first 100 photos of one place (hotel, restaurant or attraction) in the site's
+   * gallery order, with the place's total photo count: photo id, largest rendition URL
+   * and size, caption, author, author profile, who supplied it (TRAVELER, OWNER,
+   * MANAGEMENT, ...) and upload time.
    *
-   * Each successful request uses 1 credit for every 100 rows it returns (at least 1
-   * credit).
+   * Each successful request uses 5 credits.
    */
-  photos(params) {
-    return this.request("/photos", params, ["id"]);
+  photos(params = {}) {
+    return this.request("/photos", params, []);
   }
 
   /**
-   * The full photo gallery of one place (hotel/restaurant/attraction) by detail id, with
-   * the total photo count: offset reaches the total, limit up to the site's own per-call
-   * maximum (100).
+   * The photo gallery of one place (hotel, restaurant or attraction), up to 100 photos
+   * in the site's gallery order, with the place's total photo count: photo id, largest
+   * rendition URL and size, caption, author, author profile, who supplied it (TRAVELER,
+   * OWNER, MANAGEMENT, ...) and upload time.
    *
-   * Each successful request uses 1 credit for every 100 rows it returns (at least 1
-   * credit).
+   * Each successful request uses 5 credits.
    */
-  photosV2(params) {
-    return this.request("/photos-v2", params, ["id"]);
+  photosV2(params = {}) {
+    return this.request("/photos-v2", params, []);
   }
 
   /**
-   * Full detail for one TripAdvisor place (hotel/restaurant/attraction) by detail id:
-   * name, rating, review count, ranking, address, coordinates, phone, price level,
-   * description, photo count, image, plus amenities (hotels), cuisines (restaurants),
-   * opening hours and category. Works for any place id, inside or outside its geo's
-   * lists.
+   * Full detail for one place (hotel, restaurant or attraction): name, rating, review
+   * count, ranking in its city, price level, description, photo count, phone, address,
+   * coordinates, image, URL, plus amenities (hotels), cuisines (restaurants), opening
+   * hours and category. Works for any place id.
+   *
+   * Each successful request uses 5 credits.
    */
-  place(params) {
-    return this.request("/place", params, ["id", "geo", "type"]);
+  place(params = {}) {
+    return this.request("/place", params, []);
   }
 
   /**
-   * Full detail for up to 50 places in one call: one record per id in the order given,
-   * with name, coordinates, address, website, phone, opening hours, categories, rating,
-   * review count, description and photos. An id that fails gives an error row instead of
-   * failing the call.
+   * Full detail for up to 50 places in one call, one record per id in the order given:
+   * type, name, geo_id, rating, review count, ranking, price level, description, photo
+   * count, phone, website, address, coordinates, image, URL, categories, cuisines,
+   * opening hours, category and the first photos. An id that fails gives {id,
+   * error:{code, message}} instead (codes: invalid_id, not_found, not_a_place,
+   * upstream_error).
+   *
+   * Each successful request uses 5 credits.
    */
-  placesBatch(params) {
-    return this.request("/places-batch", params, ["ids"]);
+  placesBatch(params = {}) {
+    return this.request("/places-batch", params, []);
   }
 
   /**
    * Same as /places-batch, plus where each place's coordinates came from:
-   * coordinates.source (place_page, map_pin or city_centre) and coordinates.precise
-   * (true only for the place page or map pin). Tours and places the site never pinned
-   * get their city centre, marked not precise.
+   * coordinates.source is place_page (the place's own page) or city_centre (the centre
+   * of its city, for tours and places the site never pinned), and coordinates.precise is
+   * true only for place_page.
+   *
+   * Each successful request uses 5 credits.
    */
-  placesBatchV2(params) {
-    return this.request("/places-batch-v2", params, ["ids"]);
+  placesBatchV2(params = {}) {
+    return this.request("/places-batch-v2", params, []);
   }
 
   /**
-   * Places inside a map box (north, south, east, west): attractions, restaurants or
-   * hotels, with coordinates, rating, ranking, price level, categories, website, phone,
-   * opening hours, address and a thumbnail.
+   * Places inside a map box, in the site's order (up to 750 attractions or restaurants,
+   * up to 100 hotels): attractions, restaurants or hotels, each with id, name, geo_id,
+   * URL, coordinates, rating, review count, categories and award; restaurants and hotels
+   * also carry ranking, price level, phone, address and a thumbnail, restaurants their
+   * website and opening hours. Also returns how many places the box holds and whether
+   * the site capped that count (750 for attractions and restaurants: zoom in for the
+   * rest).
    *
-   * Each successful request uses 1 credit for every 100 rows it returns (at least 1
-   * credit).
+   * Each successful request uses 5 credits.
    */
-  placesInArea(params) {
-    return this.request("/places-in-area", params, ["north", "south", "east", "west"]);
+  placesInArea(params = {}) {
+    return this.request("/places-in-area", params, []);
   }
 
   /**
-   * Restaurants / eateries for a location (geo_id).
+   * Restaurants in a location, 30 per page in the site's highest-rated order: rank, id,
+   * name, URL, rating, review count, price range, cuisines, phone, address, coordinates,
+   * image and whether it takes reservations. Also returns the total number of
+   * restaurants the location lists.
    *
-   * Each successful request uses 1 credit for every 30 rows it returns (at least 1
-   * credit).
+   * Each successful request uses 5 credits.
    */
-  restaurants(params) {
-    return this.request("/restaurants", params, ["geo"]);
+  restaurants(params = {}) {
+    return this.request("/restaurants", params, []);
   }
 
   /**
-   * Restaurants for a location (geo_id), 30 per page with working pagination, optional
-   * cuisine and price range filters, and weekly opening hours when available.
+   * Restaurants in a location, 30 per page in the site's highest-rated order, optionally
+   * filtered by cuisine and price range. Each row has rank, id, name, URL, rating,
+   * review count, price range, cuisines, phone, address, coordinates, image,
+   * reservations flag and opening hours per day (mon..sun, each a list of {open, close}
+   * slots as HH:MM, empty when closed). Also returns the total matching count, whether a
+   * next page exists and the cuisines and price ranges the location offers with their
+   * counts.
    *
-   * Each successful request uses 1 credit for every 30 rows it returns (at least 1
-   * credit).
+   * Each successful request uses 5 credits.
    */
-  restaurantsV2(params) {
-    return this.request("/restaurants-v2", params, ["geo"]);
+  restaurantsV2(params = {}) {
+    return this.request("/restaurants-v2", params, []);
   }
 
   /**
-   * Traveler reviews for one place by detail id.
+   * Traveler reviews of one place (hotel, restaurant or attraction), newest first, 15
+   * per page: id, rating, title, text, published date, stay/visit date (the site gives
+   * the month; given as its last day), trip type, reviewer name, helpful votes and the
+   * owner's response.
    *
-   * Each successful request uses 1 credit for every 15 rows it returns (at least 1
-   * credit).
+   * Each successful request uses 5 credits.
    */
-  reviews(params) {
-    return this.request("/reviews", params, ["id"]);
+  reviews(params = {}) {
+    return this.request("/reviews", params, []);
   }
 
   /**
-   * Geo search: resolve a place name to TripAdvisor locations (geo_id + coordinates).
+   * Resolve a place name to its 4 best-matching TripAdvisor geo locations (cities,
+   * regions, countries), best first: geo_id, name, type, parent, coordinates and URL.
    *
-   * Each successful request uses 1 credit for every 10 rows it returns (at least 1
-   * credit).
+   * Each successful request uses 5 credits.
    */
-  search(params) {
-    return this.request("/search", params, ["q"]);
+  search(params = {}) {
+    return this.request("/search", params, []);
   }
 
   /**
-   * Geo search v2: resolve a place name to up to 10 TripAdvisor locations (geo_id +
-   * coordinates + thumbnail), optionally biased toward a lat/lng point.
+   * Resolve a place or venue name to up to 10 TripAdvisor locations of any kind (cities,
+   * hotels, attractions, tours, restaurants, ...): id, name, type, parent, coordinates,
+   * URL and a thumbnail, optionally ranked toward a lat/lng point.
    *
-   * Each successful request uses 1 credit for every 10 rows it returns (at least 1
-   * credit).
+   * Each successful request uses 5 credits.
    */
-  searchV2(params) {
-    return this.request("/search-v2", params, ["q"]);
+  searchV2(params = {}) {
+    return this.request("/search-v2", params, []);
   }
 
   /**
-   * Geo search v3: resolve a place name to every TripAdvisor location the site's search
-   * returns (geo_id + coordinates + thumbnail), optionally biased toward a lat/lng point
-   * and filtered by kind with types; page with limit/offset.
+   * Resolve a place or venue name to every TripAdvisor location the site's search
+   * returns for it, up to 20 best matches of each kind, deduplicated and grouped by kind
+   * in this order: cities and regions, hotels, attractions, tours, restaurants,
+   * airlines, cruise ships, cruise lines. Each has id, name, type, parent, coordinates,
+   * URL and a thumbnail; optionally ranked toward a lat/lng point and filtered by kind.
    *
-   * Each successful request uses 1 credit for every 20 rows it returns (at least 1
-   * credit).
+   * Each successful request uses 5 credits.
    */
-  searchV3(params) {
-    return this.request("/search-v3", params, ["q"]);
+  searchV3(params = {}) {
+    return this.request("/search-v3", params, []);
   }
 
   /** GET one endpoint path. Parameters named in the path go there, the rest in the query. */
