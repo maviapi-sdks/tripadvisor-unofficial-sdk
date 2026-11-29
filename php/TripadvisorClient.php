@@ -128,6 +128,35 @@ class TripadvisorClient
     }
 
     /**
+     * One TripAdvisor geo location (city, municipality, district, province, region,
+     * country, continent) with its full chain of parent locations, nearest first, as the
+     * site's own hierarchy has it (the breadcrumb of its Tourism page, e.g. Muratpasa >
+     * Antalya > Antalya Province > Turkish Mediterranean Coast > Türkiye > Europe). Each
+     * record: geo_id, name, type (the site's place type: CITY, MUNICIPALITY, PROVINCE,
+     * REGION, COUNTRY, CONTINENT ...), coordinates {latitude, longitude} (null where the
+     * site gives none), url, parent_geo_id, ancestors[] (each with geo_id, name, type,
+     * coordinates, url; from the nearest parent up to the continent, "World" left out) and
+     * ancestors_complete (false if the chain could not be followed all the way up). With
+     * `ids`, returns {"results": [...]}, one record per id in the order given; an id that
+     * fails comes back as {"geo_id", "error"}.
+     *
+     * Each successful request uses 5 credits.
+     *
+     * Parameters:
+     *   $geo (string): TripAdvisor geo_id of the location, e.g. 15300585 (Muratpasa),
+     *     297962 (Antalya), 293969 (Türkiye)
+     *   $ids (string): comma-separated list of up to 20 geo_ids; when given, overrides
+     *     `geo` and returns one record per id
+     *   $undefined (string)
+     *
+     * @return array<string, mixed>
+     */
+    public function geo(?string $geo = null, ?string $ids = null, ?string $undefined = null): array
+    {
+        return $this->get('/geo', ['geo' => $geo, 'ids' => $ids, undefined => $undefined]);
+    }
+
+    /**
      * Live hotel price offers for a location and stay, the first 30 hotels in the site's
      * traveler-ranked order: id, name, URL, rating, review count, lowest partner offer and
      * the featured partner's offer (nightly, in USD, as the site shows them), award, image
@@ -154,6 +183,42 @@ class TripadvisorClient
     public function hotelOffers(?string $geo = null, ?string $checkInDate = null, ?string $checkOutDate = null, ?int $adults = null, ?int $rooms = null, ?string $childrenAges = null, ?int $limit = null, ?int $offset = null, ?string $undefined = null, ?string $undefined = null, ?string $undefined = null): array
     {
         return $this->get('/hotel-offers', ['geo' => $geo, 'checkInDate' => $checkInDate, 'checkOutDate' => $checkOutDate, 'adults' => $adults, 'rooms' => $rooms, 'childrenAges' => $childrenAges, 'limit' => $limit, 'offset' => $offset, undefined => $undefined, undefined => $undefined, undefined => $undefined]);
+    }
+
+    /**
+     * Every booking-site offer Tripadvisor lists for one hotel and stay (the hotel page's
+     * full "View all deals" list), cheapest first. Returns the hotel's id, name, latitude,
+     * longitude and URL, the stay, whether partners had finished answering, the partners
+     * with no availability, and offers[]: partner (booking site name, e.g. Booking.com,
+     * Agoda.com, Hotels.com, or "Official Site"), partner_code, price_total (whole stay
+     * incl. taxes and fees the site knows), price_nightly (price_total / nights),
+     * currency, taxes_included, free_cancellation (true when the partner shows it, else
+     * null), free_cancellation_text, no_prepayment, is_lowest, is_official_site,
+     * is_member_rate, rooms_remaining, url (the link that opens this hotel on the
+     * partner's site for these dates and guests) and url_type ("tripadvisor_clickout":
+     * Tripadvisor's redirect link to the partner's property page; the partner's own URL is
+     * not handed out without a browser click). Partners shown can vary with the visitor's
+     * country.
+     *
+     * Each successful request uses 5 credits.
+     *
+     * Parameters:
+     *   $hotel_id (string): Tripadvisor location id of the hotel (the d-number in a
+     *     Hotel_Review URL, or id from /hotels), e.g. 228694
+     *   $checkin (string): check-in date, YYYY-MM-DD, today or later (default: 30 days
+     *     from today)
+     *   $checkout (string): check-out date, YYYY-MM-DD, after checkin, at most 30 nights
+     *     (default: checkin + 2 nights)
+     *   $adults (integer): number of adults (1-16)
+     *   $rooms (integer): number of rooms (1-8)
+     *   $currency (string): ISO 4217 currency code for the prices, e.g. USD, EUR, GBP
+     *   $undefined (string)
+     *
+     * @return array<string, mixed>
+     */
+    public function hotelOffersAll(?string $hotel_id = null, ?string $checkin = null, ?string $checkout = null, ?int $adults = null, ?int $rooms = null, ?string $currency = null, ?string $undefined = null): array
+    {
+        return $this->get('/hotel-offers-all', ['hotel_id' => $hotel_id, 'checkin' => $checkin, 'checkout' => $checkout, 'adults' => $adults, 'rooms' => $rooms, 'currency' => $currency, undefined => $undefined]);
     }
 
     /**

@@ -2,7 +2,7 @@
 
 Unofficial **Tripadvisor API** client for Python, JavaScript/TypeScript, Go, PHP, Ruby, Java and C#. Trip-planning data from Tripadvisor: geo search plus attractions, restaurants and hotels by location (geo_id), with ratings, reviews, price and coordinates. Resolve a place name with /search, then list with /attractions, /restaurants, /hotels.
 
-- **19 endpoints**, each returning JSON, with one method per endpoint in every language.
+- **21 endpoints**, each returning JSON, with one method per endpoint in every language.
 - **Works with no setup.** With no key, a client uses a shared demo key (30 requests a minute and 300 a day per network).
 - **Your own key lifts the limit.** [Create a free key](https://maviapi.com/sign-up?utm_source=github&utm_medium=readme&utm_campaign=sdk-tripadvisor): a 7-day trial with 5,000 credits, no card.
 - **Kept working.** The API is hosted by [maviapi](https://maviapi.com/apis/tripadvisor?utm_source=github&utm_medium=readme&utm_campaign=sdk-tripadvisor), which monitors it and repairs it when the website changes.
@@ -155,7 +155,9 @@ Console.WriteLine(result);
 | [`GET /attractions`](#get-attractions) | Top attractions / things to do in a location, in the site's traveler-favorite order, 30 per page: rank, id, name, URL, rating, review count, category, price teaser, description, coordinates and image, plus the location's geo_id. | 5 |
 | [`GET /attractions-v2`](#get-attractions-v2) | Reviewed attractions in a location, in the site's traveler-favorite order, optionally limited to one category; each page covers 30 site ranks, and attractions that have no reviews yet are left out (so a page can hold fewer than 30). | 5 |
 | [`GET /explore`](#get-explore) | Trip planner in one call: a place name (or geo_id) is resolved to its TripAdvisor location, then its attractions, hotels or restaurants are listed 30 per page in the site's order (the rows of /attractions-v2, /hotels or /restaurants-v2 plus type and geo_id), optionally with the newest 15 reviews attached to the top N rows. | 5 |
+| [`GET /geo`](#get-geo) | One TripAdvisor geo location (city, municipality, district, province, region, country, continent) with its full chain of parent locations, nearest first, as the site's own hierarchy has it (the breadcrumb of its Tourism page, e.g. | 5 |
 | [`GET /hotel-offers`](#get-hotel-offers) | Live hotel price offers for a location and stay, the first 30 hotels in the site's traveler-ranked order: id, name, URL, rating, review count, lowest partner offer and the featured partner's offer (nightly, in USD, as the site shows them), award, image and neighborhood. | 5 |
+| [`GET /hotel-offers-all`](#get-hotel-offers-all) | Every booking-site offer Tripadvisor lists for one hotel and stay (the hotel page's full "View all deals" list), cheapest first. | 5 |
 | [`GET /hotel-offers-v2`](#get-hotel-offers-v2) | Live, dated hotel offers for a location: every hotel the location lists, in the chosen order (sponsored placements left out), each with rank, id, name, URL, rating, review count, lowest partner offer and featured partner offer (nightly price incl. | 5 |
 | [`GET /hotels`](#get-hotels) | Hotels and other lodging in a location, 30 per page in the site's traveler-ranked order (sponsored placements left out): rank, id, name, URL, rating, review count, typical undated USD nightly price band, category ranking, accommodation type, phone, address, coordinates, neighborhood, highlighted amenities, award and image. | 5 |
 | [`GET /hotels-all`](#get-hotels-all) | Up to the first 1000 hotels of a location in one call, in the site's traveler-ranked order (sponsored placements left out), with the same fields as /hotels, plus the location's total hotel count (which may exceed what is returned). | 5 |
@@ -194,7 +196,7 @@ A request the API answers with an error status raises an `ApiError` (in Go, retu
 
 ## Endpoint reference
 
-Base URL: `https://api.maviapi.com/v1/sites/tripadvisor`. API version 2026-11-27. The same contract is in [`openapi.json`](openapi.json).
+Base URL: `https://api.maviapi.com/v1/sites/tripadvisor`. API version 2026-11-28. The same contract is in [`openapi.json`](openapi.json).
 
 ### `GET /attractions`
 
@@ -455,6 +457,65 @@ Parameters:
 
 </details>
 
+### `GET /geo`
+
+One TripAdvisor geo location (city, municipality, district, province, region, country, continent) with its full chain of parent locations, nearest first, as the site's own hierarchy has it (the breadcrumb of its Tourism page, e.g. Muratpasa > Antalya > Antalya Province > Turkish Mediterranean Coast > Türkiye > Europe). Each record: geo_id, name, type (the site's place type: CITY, MUNICIPALITY, PROVINCE, REGION, COUNTRY, CONTINENT ...), coordinates {latitude, longitude} (null where the site gives none), url, parent_geo_id, ancestors[] (each with geo_id, name, type, coordinates, url; from the nearest parent up to the continent, "World" left out) and ancestors_complete (false if the chain could not be followed all the way up). With `ids`, returns {"results": [...]}, one record per id in the order given; an id that fails comes back as {"geo_id", "error"}.
+
+Each successful request uses 5 credits.
+
+Methods: `geo` (Python, JavaScript/TypeScript, PHP, Ruby, Java) · `Geo` (Go) · `GeoAsync` (C#)
+
+Parameters:
+
+- `geo` (string, optional): TripAdvisor geo_id of the location, e.g. 15300585 (Muratpasa), 297962 (Antalya), 293969 (Türkiye). Example: `15300585`.
+- `ids` (string, optional): comma-separated list of up to 20 geo_ids; when given, overrides `geo` and returns one record per id.
+- `undefined` (string, optional)
+
+<details>
+<summary>Example response</summary>
+
+```json
+{
+  "data": {
+    "geo_id": "15300585",
+    "name": "Muratpasa",
+    "type": "CITY",
+    "coordinates": {
+      "latitude": 36.886513,
+      "longitude": 30.72888
+    },
+    "url": "https://www.tripadvisor.com/Tourism-g15300585-Muratpasa_Antalya_Turkish_Mediterranean_Coast-Vacations.html",
+    "parent_geo_id": "297962",
+    "ancestors": [
+      {
+        "geo_id": "297962",
+        "name": "Antalya",
+        "type": "MUNICIPALITY",
+        "coordinates": {
+          "latitude": 36.88372,
+          "longitude": 30.70817
+        },
+        "url": "https://www.tripadvisor.com/Tourism-g297962-Antalya_Turkish_Mediterranean_Coast-Vacations.html"
+      }
+    ],
+    "ancestors_complete": true,
+    "pagination": {
+      "count": 5,
+      "has_more": false,
+      "next_cursor": null
+    },
+    "fetched_at": "2026-11-28T23:55:06.233Z",
+    "age": 0
+  },
+  "cached": null,
+  "source": null,
+  "fetched_at": null,
+  "age": null
+}
+```
+
+</details>
+
 ### `GET /hotel-offers`
 
 Live hotel price offers for a location and stay, the first 30 hotels in the site's traveler-ranked order: id, name, URL, rating, review count, lowest partner offer and the featured partner's offer (nightly, in USD, as the site shows them), award, image and neighborhood.
@@ -519,6 +580,83 @@ Parameters:
     "has_more": null,
     "next_cursor": null
   },
+  "fetched_at": null,
+  "age": null
+}
+```
+
+</details>
+
+### `GET /hotel-offers-all`
+
+Every booking-site offer Tripadvisor lists for one hotel and stay (the hotel page's full "View all deals" list), cheapest first. Returns the hotel's id, name, latitude, longitude and URL, the stay, whether partners had finished answering, the partners with no availability, and offers[]: partner (booking site name, e.g. Booking.com, Agoda.com, Hotels.com, or "Official Site"), partner_code, price_total (whole stay incl. taxes and fees the site knows), price_nightly (price_total / nights), currency, taxes_included, free_cancellation (true when the partner shows it, else null), free_cancellation_text, no_prepayment, is_lowest, is_official_site, is_member_rate, rooms_remaining, url (the link that opens this hotel on the partner's site for these dates and guests) and url_type ("tripadvisor_clickout": Tripadvisor's redirect link to the partner's property page; the partner's own URL is not handed out without a browser click). Partners shown can vary with the visitor's country.
+
+Each successful request uses 5 credits.
+
+Methods: `hotel_offers_all` (Python, Ruby) · `hotelOffersAll` (JavaScript/TypeScript, PHP, Java) · `HotelOffersAll` (Go) · `HotelOffersAllAsync` (C#)
+
+Parameters:
+
+- `hotel_id` (string, optional): Tripadvisor location id of the hotel (the d-number in a Hotel_Review URL, or id from /hotels), e.g. 228694. Example: `228694`.
+- `checkin` (string, optional): check-in date, YYYY-MM-DD, today or later (default: 30 days from today).
+- `checkout` (string, optional): check-out date, YYYY-MM-DD, after checkin, at most 30 nights (default: checkin + 2 nights).
+- `adults` (integer, optional): number of adults (1-16). Example: `2`.
+- `rooms` (integer, optional): number of rooms (1-8). Example: `1`.
+- `currency` (string, optional): ISO 4217 currency code for the prices, e.g. USD, EUR, GBP. Example: `USD`.
+- `undefined` (string, optional)
+
+<details>
+<summary>Example response</summary>
+
+```json
+{
+  "data": {
+    "hotel_id": "228694",
+    "name": "Hôtel Malte - Astotel",
+    "latitude": 48.867207,
+    "longitude": 2.337543,
+    "url": "https://www.tripadvisor.com/Hotel_Review-g187147-d228694-Reviews-Hotel_Malte_Astotel-Paris_Ile_de_France.html",
+    "checkin": "2026-12-28",
+    "checkout": "2026-12-30",
+    "nights": 2,
+    "adults": 2,
+    "rooms": 1,
+    "currency": "USD",
+    "offers_complete": true,
+    "lowest_price_text": "$815",
+    "offer_count": 8,
+    "unavailable_partners": [
+      "Skyscanner"
+    ],
+    "offers": [
+      {
+        "partner": "Official Site",
+        "partner_code": "WIHP",
+        "price_total": 815.3,
+        "price_nightly": 407.65,
+        "currency": "USD",
+        "taxes_included": true,
+        "free_cancellation": null,
+        "free_cancellation_text": null,
+        "no_prepayment": null,
+        "is_lowest": true,
+        "is_official_site": true,
+        "is_member_rate": false,
+        "rooms_remaining": null,
+        "url": "https://www.tripadvisor.com/Commerce?p=WIHP&src=75162761&geo=228694&from=HotelDateSearch_Hotel_Review&slot=4&matchID=1&oos=0&cnt=9&silo=5848&bucket=908486&nrank=4&crank=4&clt=D&ttype=DesktopMeta&tm=375788293&managed=false&capped=false&gosox=5pm78LDfreSjhlP104tnNoqAM_naTIIIqI9Em2lf-YmNe1I4rXBBjFDD8e85ZuCMqMq-exNAToW_IoFnl6NBTsh6WP-iCpRGrxDTPm0GwYzXIh_ENon3I1pV6SSCtDLRmLMhouJyTbxONi7dmKTEKkQCF5smqQMg8_z6qvpiWRSUVi9zS5bwIPrUqrj1lFDmefT9anKlBzCEeKpQch0gZVy8xqpcx9vL1SNjykqkZLDjPX-g6yxFtV0bP3ywVPPRIv6qVHZVUi6w_KP5Lzu8Cw&priceShown=815.30&pm=AIFS&hac=AVAILABLE&mbl=LOSE&mbldelta=2600&rq=P&rate=353.77&taxesRate=53.88&feesRate=0.00&fees=53.88&cur=USD&adults=2&child_rm_ages=&inDay=28&outDay=30&rdex=RDEX_5e1f902a1b2ed6810742a2e1710c9261&rooms=1&inMonth=12&inYear=2026&outMonth=12&outYear=2026&auid=ab343d44-f29f-4b8f-93ac-23c7a81bba4e&def_d=false&bld=L_2,D_30,G_2,W_1,U_0,C_261228,T_15&bh=true&cs=1e96a5f3333336d27b4225de426e6f75a&ik=55451402964a430d98f4d807ee34c4df&aok=903c2ffd5ef9485784aa6e3b2ccdb22a&tp=HR_MainCommerce&pageLocId=228694",
+        "url_type": "tripadvisor_clickout"
+      }
+    ],
+    "pagination": {
+      "count": 8,
+      "has_more": false,
+      "next_cursor": null
+    },
+    "fetched_at": "2026-11-28T14:38:14.075Z",
+    "age": 0
+  },
+  "cached": null,
+  "source": null,
   "fetched_at": null,
   "age": null
 }
@@ -1839,7 +1977,7 @@ Parameters:
 - [maviapi MCP server](https://maviapi.com/docs#mcp): the same API as tools for Claude, Cursor and other AI agents.
 - [All maviapi APIs](https://maviapi.com/apis?utm_source=github&utm_medium=readme&utm_campaign=sdk-tripadvisor). Need a website that is not there? [Ask for it](https://maviapi.com/?utm_source=github&utm_medium=readme&utm_campaign=sdk-tripadvisor) and get an API for it.
 
-Other unofficial SDKs: [Airbnb](https://github.com/maviapi-sdks/airbnb-unofficial-sdk) · [Booking.com](https://github.com/maviapi-sdks/booking-unofficial-sdk) · [FlightList](https://github.com/maviapi-sdks/flightlist-unofficial-sdk) · [GetYourGuide](https://github.com/maviapi-sdks/getyourguide-unofficial-sdk) · [Google Search](https://github.com/maviapi-sdks/google-search-unofficial-sdk) · [Kiwi.com](https://github.com/maviapi-sdks/kiwi-unofficial-sdk) · [Madrid Cultural Agenda](https://github.com/maviapi-sdks/madrid-cultural-agenda-unofficial-sdk) · [MarineTraffic](https://github.com/maviapi-sdks/marinetraffic-unofficial-sdk) · [Speedtest](https://github.com/maviapi-sdks/speedtest-unofficial-sdk) · [Trainline](https://github.com/maviapi-sdks/trainline-unofficial-sdk) · [Trendyol](https://github.com/maviapi-sdks/trendyol-unofficial-sdk) · [Yemeksepeti](https://github.com/maviapi-sdks/yemeksepeti-unofficial-sdk)
+Other unofficial SDKs: [Airbnb](https://github.com/maviapi-sdks/airbnb-unofficial-sdk) · [Booking.com](https://github.com/maviapi-sdks/booking-unofficial-sdk) · [Brave Search](https://github.com/maviapi-sdks/search-brave-unofficial-sdk) · [FlightList](https://github.com/maviapi-sdks/flightlist-unofficial-sdk) · [GetYourGuide](https://github.com/maviapi-sdks/getyourguide-unofficial-sdk) · [Google Search](https://github.com/maviapi-sdks/google-search-unofficial-sdk) · [Kiwi.com](https://github.com/maviapi-sdks/kiwi-unofficial-sdk) · [Madrid Cultural Agenda](https://github.com/maviapi-sdks/madrid-cultural-agenda-unofficial-sdk) · [MarineTraffic](https://github.com/maviapi-sdks/marinetraffic-unofficial-sdk) · [Speedtest](https://github.com/maviapi-sdks/speedtest-unofficial-sdk) · [Trainline](https://github.com/maviapi-sdks/trainline-unofficial-sdk) · [Trendyol](https://github.com/maviapi-sdks/trendyol-unofficial-sdk) · [Yemeksepeti](https://github.com/maviapi-sdks/yemeksepeti-unofficial-sdk)
 
 ## License
 

@@ -68,6 +68,25 @@ export class TripadvisorClient {
   }
 
   /**
+   * One TripAdvisor geo location (city, municipality, district, province, region,
+   * country, continent) with its full chain of parent locations, nearest first, as the
+   * site's own hierarchy has it (the breadcrumb of its Tourism page, e.g. Muratpasa >
+   * Antalya > Antalya Province > Turkish Mediterranean Coast > Türkiye > Europe). Each
+   * record: geo_id, name, type (the site's place type: CITY, MUNICIPALITY, PROVINCE,
+   * REGION, COUNTRY, CONTINENT ...), coordinates {latitude, longitude} (null where the
+   * site gives none), url, parent_geo_id, ancestors[] (each with geo_id, name, type,
+   * coordinates, url; from the nearest parent up to the continent, "World" left out) and
+   * ancestors_complete (false if the chain could not be followed all the way up). With
+   * `ids`, returns {"results": [...]}, one record per id in the order given; an id that
+   * fails comes back as {"geo_id", "error"}.
+   *
+   * Each successful request uses 5 credits.
+   */
+  geo(params = {}) {
+    return this.request("/geo", params, []);
+  }
+
+  /**
    * Live hotel price offers for a location and stay, the first 30 hotels in the site's
    * traveler-ranked order: id, name, URL, rating, review count, lowest partner offer and
    * the featured partner's offer (nightly, in USD, as the site shows them), award, image
@@ -77,6 +96,27 @@ export class TripadvisorClient {
    */
   hotelOffers(params = {}) {
     return this.request("/hotel-offers", params, []);
+  }
+
+  /**
+   * Every booking-site offer Tripadvisor lists for one hotel and stay (the hotel page's
+   * full "View all deals" list), cheapest first. Returns the hotel's id, name, latitude,
+   * longitude and URL, the stay, whether partners had finished answering, the partners
+   * with no availability, and offers[]: partner (booking site name, e.g. Booking.com,
+   * Agoda.com, Hotels.com, or "Official Site"), partner_code, price_total (whole stay
+   * incl. taxes and fees the site knows), price_nightly (price_total / nights),
+   * currency, taxes_included, free_cancellation (true when the partner shows it, else
+   * null), free_cancellation_text, no_prepayment, is_lowest, is_official_site,
+   * is_member_rate, rooms_remaining, url (the link that opens this hotel on the
+   * partner's site for these dates and guests) and url_type ("tripadvisor_clickout":
+   * Tripadvisor's redirect link to the partner's property page; the partner's own URL is
+   * not handed out without a browser click). Partners shown can vary with the visitor's
+   * country.
+   *
+   * Each successful request uses 5 credits.
+   */
+  hotelOffersAll(params = {}) {
+    return this.request("/hotel-offers-all", params, []);
   }
 
   /**

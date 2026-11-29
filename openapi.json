@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Tripadvisor API",
-    "version": "2026-11-27",
+    "version": "2026-11-28",
     "description": "Trip-planning data from Tripadvisor: geo search plus attractions, restaurants and hotels by location (geo_id), with ratings, reviews, price and coordinates. Resolve a place name with /search, then list with /attractions, /restaurants, /hotels.\n\nEvery request needs an API key in the `Authorization: Bearer <key>` header. Create one at https://maviapi.com/dashboard/keys. A successful request uses one credit, unless its operation says more (`x-credits`). That price covers 200 rows (or the operation's `x-credits-rows`); a request that returns more pays it again for each further page of that many rows. The `x-maviapi-credits` response header says what a request cost. A query param an operation does not take is ignored and named in the `x-maviapi-unknown-params` response header; send the `x-maviapi-strict: 1` request header to have such a request refused with a free `400 unknown_param` instead.\n\nEndpoint reference with live examples: https://maviapi.com/apis/tripadvisor",
     "termsOfService": "https://maviapi.com/terms"
   },
@@ -1349,6 +1349,305 @@
         }
       }
     },
+    "/geo": {
+      "get": {
+        "operationId": "geo",
+        "summary": "Geo",
+        "description": "One TripAdvisor geo location (city, municipality, district, province, region, country, continent) with its full chain of parent locations, nearest first, as the site's own hierarchy has it (the breadcrumb of its Tourism page, e.g. Muratpasa > Antalya > Antalya Province > Turkish Mediterranean Coast > Türkiye > Europe). Each record: geo_id, name, type (the site's place type: CITY, MUNICIPALITY, PROVINCE, REGION, COUNTRY, CONTINENT ...), coordinates {latitude, longitude} (null where the site gives none), url, parent_geo_id, ancestors[] (each with geo_id, name, type, coordinates, url; from the nearest parent up to the continent, \"World\" left out) and ancestors_complete (false if the chain could not be followed all the way up). With `ids`, returns {\"results\": [...]}, one record per id in the order given; an id that fails comes back as {\"geo_id\", \"error\"}.\n\nEach successful request uses 5 credits.",
+        "x-credits": 5,
+        "parameters": [
+          {
+            "name": "geo",
+            "in": "query",
+            "required": false,
+            "description": "TripAdvisor geo_id of the location, e.g. 15300585 (Muratpasa), 297962 (Antalya), 293969 (Türkiye)",
+            "schema": {
+              "type": "string",
+              "default": "15300585"
+            },
+            "example": "15300585"
+          },
+          {
+            "name": "ids",
+            "in": "query",
+            "required": false,
+            "description": "comma-separated list of up to 20 geo_ids; when given, overrides `geo` and returns one record per id",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          {
+            "$ref": "#/components/parameters/MaxAge"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The data, as JSON.",
+            "headers": {
+              "RateLimit-Limit": {
+                "description": "Requests the key may make in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Remaining": {
+                "description": "Requests left in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Reset": {
+                "description": "Seconds until the window starts again.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "x-maviapi-unknown-params": {
+                "description": "Query params this endpoint does not take, comma separated; they were ignored. Send `x-maviapi-strict: 1` to get a free `400 unknown_param` instead.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Age": {
+                "description": "Seconds since the data was read from the site, as the body's `age`.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "x-maviapi-fetched-at": {
+                "description": "When the data was read from the site (ISO 8601, UTC), as the body's `fetched_at`.",
+                "schema": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "geo_id": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "example": "15300585"
+                        },
+                        "name": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "example": "Muratpasa"
+                        },
+                        "type": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "example": "CITY"
+                        },
+                        "coordinates": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "latitude": {
+                              "type": [
+                                "number",
+                                "null"
+                              ],
+                              "example": 36.886513
+                            },
+                            "longitude": {
+                              "type": [
+                                "number",
+                                "null"
+                              ],
+                              "example": 30.72888
+                            }
+                          }
+                        },
+                        "url": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "example": "https://www.tripadvisor.com/Tourism-g15300585-Muratpasa_Antalya_Turkish_Mediterranean_Coast-Vacations.html"
+                        },
+                        "parent_geo_id": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "example": "297962"
+                        },
+                        "ancestors": {
+                          "type": [
+                            "array",
+                            "null"
+                          ],
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "geo_id": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "297962"
+                              },
+                              "name": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "Antalya"
+                              },
+                              "type": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "MUNICIPALITY"
+                              },
+                              "coordinates": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "properties": {
+                                  "latitude": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ],
+                                    "example": 36.88372
+                                  },
+                                  "longitude": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ],
+                                    "example": 30.70817
+                                  }
+                                }
+                              },
+                              "url": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "https://www.tripadvisor.com/Tourism-g297962-Antalya_Turkish_Mediterranean_Coast-Vacations.html"
+                              }
+                            }
+                          }
+                        },
+                        "ancestors_complete": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ],
+                          "example": true
+                        },
+                        "pagination": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "count": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ],
+                              "example": 5
+                            },
+                            "has_more": {
+                              "type": [
+                                "boolean",
+                                "null"
+                              ],
+                              "example": false
+                            },
+                            "next_cursor": {
+                              "type": "null",
+                              "example": null
+                            }
+                          }
+                        },
+                        "fetched_at": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "example": "2026-11-28T23:55:06.233Z"
+                        },
+                        "age": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "example": 0
+                        }
+                      }
+                    },
+                    "cached": {
+                      "type": "boolean",
+                      "description": "Whether this answer was served from the stored copy."
+                    },
+                    "source": {
+                      "description": "Where the data was read from."
+                    },
+                    "fetched_at": {
+                      "$ref": "#/components/schemas/FetchedAt"
+                    },
+                    "age": {
+                      "$ref": "#/components/schemas/Age"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "cached",
+                    "source"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/CreditLimitReached"
+          },
+          "403": {
+            "$ref": "#/components/responses/AccountSuspended"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "502": {
+            "$ref": "#/components/responses/UpstreamFailed"
+          }
+        }
+      }
+    },
     "/hotel-offers": {
       "get": {
         "operationId": "hotelOffers",
@@ -1716,6 +2015,441 @@
           },
           "410": {
             "$ref": "#/components/responses/CursorExpired"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "502": {
+            "$ref": "#/components/responses/UpstreamFailed"
+          }
+        }
+      }
+    },
+    "/hotel-offers-all": {
+      "get": {
+        "operationId": "hotelOffersAll",
+        "summary": "Hotel Offers All",
+        "description": "Every booking-site offer Tripadvisor lists for one hotel and stay (the hotel page's full \"View all deals\" list), cheapest first. Returns the hotel's id, name, latitude, longitude and URL, the stay, whether partners had finished answering, the partners with no availability, and offers[]: partner (booking site name, e.g. Booking.com, Agoda.com, Hotels.com, or \"Official Site\"), partner_code, price_total (whole stay incl. taxes and fees the site knows), price_nightly (price_total / nights), currency, taxes_included, free_cancellation (true when the partner shows it, else null), free_cancellation_text, no_prepayment, is_lowest, is_official_site, is_member_rate, rooms_remaining, url (the link that opens this hotel on the partner's site for these dates and guests) and url_type (\"tripadvisor_clickout\": Tripadvisor's redirect link to the partner's property page; the partner's own URL is not handed out without a browser click). Partners shown can vary with the visitor's country.\n\nEach successful request uses 5 credits.",
+        "x-credits": 5,
+        "parameters": [
+          {
+            "name": "hotel_id",
+            "in": "query",
+            "required": false,
+            "description": "Tripadvisor location id of the hotel (the d-number in a Hotel_Review URL, or id from /hotels), e.g. 228694",
+            "schema": {
+              "type": "string",
+              "default": "228694"
+            },
+            "example": "228694"
+          },
+          {
+            "name": "checkin",
+            "in": "query",
+            "required": false,
+            "description": "check-in date, YYYY-MM-DD, today or later (default: 30 days from today)",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          {
+            "name": "checkout",
+            "in": "query",
+            "required": false,
+            "description": "check-out date, YYYY-MM-DD, after checkin, at most 30 nights (default: checkin + 2 nights)",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          {
+            "name": "adults",
+            "in": "query",
+            "required": false,
+            "description": "number of adults (1-16)",
+            "schema": {
+              "type": "integer",
+              "default": 2
+            },
+            "example": 2
+          },
+          {
+            "name": "rooms",
+            "in": "query",
+            "required": false,
+            "description": "number of rooms (1-8)",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "currency",
+            "in": "query",
+            "required": false,
+            "description": "ISO 4217 currency code for the prices, e.g. USD, EUR, GBP",
+            "schema": {
+              "type": "string",
+              "default": "USD"
+            },
+            "example": "USD"
+          },
+          {
+            "$ref": "#/components/parameters/MaxAge"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The data, as JSON.",
+            "headers": {
+              "RateLimit-Limit": {
+                "description": "Requests the key may make in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Remaining": {
+                "description": "Requests left in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Reset": {
+                "description": "Seconds until the window starts again.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "x-maviapi-unknown-params": {
+                "description": "Query params this endpoint does not take, comma separated; they were ignored. Send `x-maviapi-strict: 1` to get a free `400 unknown_param` instead.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Age": {
+                "description": "Seconds since the data was read from the site, as the body's `age`.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "x-maviapi-fetched-at": {
+                "description": "When the data was read from the site (ISO 8601, UTC), as the body's `fetched_at`.",
+                "schema": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "hotel_id": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "example": "228694"
+                        },
+                        "name": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "example": "Hôtel Malte - Astotel"
+                        },
+                        "latitude": {
+                          "type": [
+                            "number",
+                            "null"
+                          ],
+                          "example": 48.867207
+                        },
+                        "longitude": {
+                          "type": [
+                            "number",
+                            "null"
+                          ],
+                          "example": 2.337543
+                        },
+                        "url": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "example": "https://www.tripadvisor.com/Hotel_Review-g187147-d228694-Reviews-Hotel_Malte_Astotel-Paris_Ile_de_France.html"
+                        },
+                        "checkin": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "example": "2026-12-28"
+                        },
+                        "checkout": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "example": "2026-12-30"
+                        },
+                        "nights": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "example": 2
+                        },
+                        "adults": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "example": 2
+                        },
+                        "rooms": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "example": 1
+                        },
+                        "currency": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "example": "USD"
+                        },
+                        "offers_complete": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ],
+                          "example": true
+                        },
+                        "lowest_price_text": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "example": "$815"
+                        },
+                        "offer_count": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "example": 8
+                        },
+                        "unavailable_partners": {
+                          "type": [
+                            "array",
+                            "null"
+                          ],
+                          "items": {
+                            "type": "string",
+                            "example": "Skyscanner"
+                          }
+                        },
+                        "offers": {
+                          "type": [
+                            "array",
+                            "null"
+                          ],
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "partner": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "Official Site"
+                              },
+                              "partner_code": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "WIHP"
+                              },
+                              "price_total": {
+                                "type": [
+                                  "number",
+                                  "null"
+                                ],
+                                "example": 815.3
+                              },
+                              "price_nightly": {
+                                "type": [
+                                  "number",
+                                  "null"
+                                ],
+                                "example": 407.65
+                              },
+                              "currency": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "USD"
+                              },
+                              "taxes_included": {
+                                "type": [
+                                  "boolean",
+                                  "null"
+                                ],
+                                "example": true
+                              },
+                              "free_cancellation": {
+                                "type": "null",
+                                "example": null
+                              },
+                              "free_cancellation_text": {
+                                "type": "null",
+                                "example": null
+                              },
+                              "no_prepayment": {
+                                "type": "null",
+                                "example": null
+                              },
+                              "is_lowest": {
+                                "type": [
+                                  "boolean",
+                                  "null"
+                                ],
+                                "example": true
+                              },
+                              "is_official_site": {
+                                "type": [
+                                  "boolean",
+                                  "null"
+                                ],
+                                "example": true
+                              },
+                              "is_member_rate": {
+                                "type": [
+                                  "boolean",
+                                  "null"
+                                ],
+                                "example": false
+                              },
+                              "rooms_remaining": {
+                                "type": "null",
+                                "example": null
+                              },
+                              "url": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "https://www.tripadvisor.com/Commerce?p=WIHP&src=75162761&geo=228694&from=HotelDateSearch_Hotel_Review&slot=4&matchID=1&oos=0&cnt=9&silo=5848&bucket=908486&nrank=4&crank=4&clt=D&ttype=DesktopMeta&tm=375788293&managed=false&capped=false&gosox=5pm78LDfreSjhlP104tnNoqAM_naTIIIqI9Em2lf-YmNe1I4rXBBjFDD8e85ZuCMqMq-exNAToW_IoFnl6NBTsh6WP-iCpRGrxDTPm0GwYzXIh_ENon3I1pV6SSCtDLRmLMhouJyTbxONi7dmKTEKkQCF5smqQMg8_z6qvpiWRSUVi9zS5bwIPrUqrj1lFDmefT9anKlBzCEeKpQch0gZVy8xqpcx9vL1SNjykqkZLDjPX-g6yxFtV0bP3ywVPPRIv6qVHZVUi6w_KP5Lzu8Cw&priceShown=815.30&pm=AIFS&hac=AVAILABLE&mbl=LOSE&mbldelta=2600&rq=P&rate=353.77&taxesRate=53.88&feesRate=0.00&fees=53.88&cur=USD&adults=2&child_rm_ages=&inDay=28&outDay=30&rdex=RDEX_5e1f902a1b2ed6810742a2e1710c9261&rooms=1&inMonth=12&inYear=2026&outMonth=12&outYear=2026&auid=ab343d44-f29f-4b8f-93ac-23c7a81bba4e&def_d=false&bld=L_2,D_30,G_2,W_1,U_0,C_261228,T_15&bh=true&cs=1e96a5f3333336d27b4225de426e6f75a&ik=55451402964a430d98f4d807ee34c4df&aok=903c2ffd5ef9485784aa6e3b2ccdb22a&tp=HR_MainCommerce&pageLocId=228694"
+                              },
+                              "url_type": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "tripadvisor_clickout"
+                              }
+                            }
+                          }
+                        },
+                        "pagination": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "count": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ],
+                              "example": 8
+                            },
+                            "has_more": {
+                              "type": [
+                                "boolean",
+                                "null"
+                              ],
+                              "example": false
+                            },
+                            "next_cursor": {
+                              "type": "null",
+                              "example": null
+                            }
+                          }
+                        },
+                        "fetched_at": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "example": "2026-11-28T14:38:14.075Z"
+                        },
+                        "age": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "example": 0
+                        }
+                      }
+                    },
+                    "cached": {
+                      "type": "boolean",
+                      "description": "Whether this answer was served from the stored copy."
+                    },
+                    "source": {
+                      "description": "Where the data was read from."
+                    },
+                    "fetched_at": {
+                      "$ref": "#/components/schemas/FetchedAt"
+                    },
+                    "age": {
+                      "$ref": "#/components/schemas/Age"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "cached",
+                    "source"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/CreditLimitReached"
+          },
+          "403": {
+            "$ref": "#/components/responses/AccountSuspended"
           },
           "429": {
             "$ref": "#/components/responses/RateLimited"
