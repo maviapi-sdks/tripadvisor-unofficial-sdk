@@ -82,25 +82,21 @@ class TripadvisorClient
      *     Nature & Parks, 56 Fun & Games, 20 Nightlife, 40 Spas & Wellness, 41 Classes &
      *     Workshops, 48 Zoos & Aquariums, 52 Water & Amusement Parks, 53 Casinos &
      *     Gambling, 55 Boat Tours & Water Sports
-     *   $limit (integer): Rows in one page, 1 to 200 (default 50)
-     *   $offset (integer): Rows to skip before the page starts (default 0)
-     *   $undefined (string)
-     *   $undefined (string)
      *   $undefined (string)
      *
      * @return array<string, mixed>
      */
-    public function attractionsV2(?string $geo = null, ?int $page = null, ?string $category = null, ?int $limit = null, ?int $offset = null, ?string $undefined = null, ?string $undefined = null, ?string $undefined = null): array
+    public function attractionsReviewed(?string $geo = null, ?int $page = null, ?string $category = null, ?string $undefined = null): array
     {
-        return $this->get('/attractions-v2', ['geo' => $geo, 'page' => $page, 'category' => $category, 'limit' => $limit, 'offset' => $offset, undefined => $undefined, undefined => $undefined, undefined => $undefined]);
+        return $this->get('/attractions-reviewed', ['geo' => $geo, 'page' => $page, 'category' => $category, undefined => $undefined]);
     }
 
     /**
      * Trip planner in one call: a place name (or geo_id) is resolved to its TripAdvisor
      * location, then its attractions, hotels or restaurants are listed 30 per page in the
-     * site's order (the rows of /attractions-v2, /hotels or /restaurants-v2 plus type and
-     * geo_id), optionally with the newest 15 reviews attached to the top N rows. An
-     * ambiguous or unknown name answers 400 with the candidate places.
+     * site's order (the rows of /attractions-reviewed, /hotels or /restaurants-filtered
+     * plus type and geo_id), optionally with the newest 15 reviews attached to the top N
+     * rows. An ambiguous or unknown name answers 400 with the candidate places.
      *
      * Each successful request uses 5 credits.
      *
@@ -246,17 +242,13 @@ class TripadvisorClient
      *   $sort (string): POPULARITY (traveler ranked), BEST_VALUE, PRICE_LOW_TO_HIGH or
      *     DISTANCE (to the city center). One of: POPULARITY, BEST_VALUE,
      *     PRICE_LOW_TO_HIGH, DISTANCE
-     *   $limit (integer): Rows in one page, 1 to 100 (default 30)
-     *   $offset (integer): Rows to skip before the page starts (default 0)
-     *   $undefined (string)
-     *   $undefined (string)
      *   $undefined (string)
      *
      * @return array<string, mixed>
      */
-    public function hotelOffersV2(?string $geo = null, ?string $checkInDate = null, ?string $checkOutDate = null, ?int $adults = null, ?int $rooms = null, ?string $childrenAges = null, ?string $currency = null, ?string $sort = null, ?int $limit = null, ?int $offset = null, ?string $undefined = null, ?string $undefined = null, ?string $undefined = null): array
+    public function hotelOffersEveryHotel(?string $geo = null, ?string $checkInDate = null, ?string $checkOutDate = null, ?int $adults = null, ?int $rooms = null, ?string $childrenAges = null, ?string $currency = null, ?string $sort = null, ?string $undefined = null): array
     {
-        return $this->get('/hotel-offers-v2', ['geo' => $geo, 'checkInDate' => $checkInDate, 'checkOutDate' => $checkOutDate, 'adults' => $adults, 'rooms' => $rooms, 'childrenAges' => $childrenAges, 'currency' => $currency, 'sort' => $sort, 'limit' => $limit, 'offset' => $offset, undefined => $undefined, undefined => $undefined, undefined => $undefined]);
+        return $this->get('/hotel-offers-every-hotel', ['geo' => $geo, 'checkInDate' => $checkInDate, 'checkOutDate' => $checkOutDate, 'adults' => $adults, 'rooms' => $rooms, 'childrenAges' => $childrenAges, 'currency' => $currency, 'sort' => $sort, undefined => $undefined]);
     }
 
     /**
@@ -344,17 +336,13 @@ class TripadvisorClient
      * Parameters:
      *   $id (string): TripAdvisor place id (the id the list endpoints return, the d<id>
      *     in a place URL), e.g. 250927
-     *   $limit (integer): Rows in one page, 1 to 100 (default 100)
-     *   $offset (integer): Rows to skip before the page starts (default 0)
-     *   $undefined (string)
-     *   $undefined (string)
      *   $undefined (string)
      *
      * @return array<string, mixed>
      */
-    public function photosV2(?string $id = null, ?int $limit = null, ?int $offset = null, ?string $undefined = null, ?string $undefined = null, ?string $undefined = null): array
+    public function photosGallery(?string $id = null, ?string $undefined = null): array
     {
-        return $this->get('/photos-v2', ['id' => $id, 'limit' => $limit, 'offset' => $offset, undefined => $undefined, undefined => $undefined, undefined => $undefined]);
+        return $this->get('/photos-gallery', ['id' => $id, undefined => $undefined]);
     }
 
     /**
@@ -421,17 +409,13 @@ class TripadvisorClient
      *   $ids (string): comma list of up to 50 TripAdvisor place ids (hotels, restaurants
      *     or attractions from any list endpoint)
      *   $photos (integer): photos per place, 0 to 20 (0 leaves them out)
-     *   $limit (integer): Rows in one page, 1 to 50 (default 50)
-     *   $offset (integer): Rows to skip before the page starts (default 0)
-     *   $undefined (string)
-     *   $undefined (string)
      *   $undefined (string)
      *
      * @return array<string, mixed>
      */
-    public function placesBatchV2(?string $ids = null, ?int $photos = null, ?int $limit = null, ?int $offset = null, ?string $undefined = null, ?string $undefined = null, ?string $undefined = null): array
+    public function placesBatchSourced(?string $ids = null, ?int $photos = null, ?string $undefined = null): array
     {
-        return $this->get('/places-batch-v2', ['ids' => $ids, 'photos' => $photos, 'limit' => $limit, 'offset' => $offset, undefined => $undefined, undefined => $undefined, undefined => $undefined]);
+        return $this->get('/places-batch-sourced', ['ids' => $ids, 'photos' => $photos, undefined => $undefined]);
     }
 
     /**
@@ -512,17 +496,13 @@ class TripadvisorClient
      *     or 10663, Italian or 4617); comma-separate several to match any of them
      *   $price (string): optional price range: cheap (Cheap Eats), mid (Mid-range) or
      *     fine (Fine Dining); comma-separate several, e.g. cheap,mid
-     *   $limit (integer): Rows in one page, 1 to 200 (default 50)
-     *   $offset (integer): Rows to skip before the page starts (default 0)
-     *   $undefined (string)
-     *   $undefined (string)
      *   $undefined (string)
      *
      * @return array<string, mixed>
      */
-    public function restaurantsV2(?string $geo = null, ?int $page = null, ?string $cuisine = null, ?string $price = null, ?int $limit = null, ?int $offset = null, ?string $undefined = null, ?string $undefined = null, ?string $undefined = null): array
+    public function restaurantsFiltered(?string $geo = null, ?int $page = null, ?string $cuisine = null, ?string $price = null, ?string $undefined = null): array
     {
-        return $this->get('/restaurants-v2', ['geo' => $geo, 'page' => $page, 'cuisine' => $cuisine, 'price' => $price, 'limit' => $limit, 'offset' => $offset, undefined => $undefined, undefined => $undefined, undefined => $undefined]);
+        return $this->get('/restaurants-filtered', ['geo' => $geo, 'page' => $page, 'cuisine' => $cuisine, 'price' => $price, undefined => $undefined]);
     }
 
     /**
@@ -579,33 +559,6 @@ class TripadvisorClient
     }
 
     /**
-     * Resolve a place or venue name to up to 10 TripAdvisor locations of any kind (cities,
-     * hotels, attractions, tours, restaurants, ...): id, name, type, parent, coordinates,
-     * URL and a thumbnail, optionally ranked toward a lat/lng point.
-     *
-     * Each successful request uses 5 credits.
-     *
-     * Parameters:
-     *   $q (string): place or venue name, e.g. a city, landmark or hotel
-     *   $lat (string): optional latitude to rank results near (give together with lng)
-     *   $lng (string): optional longitude to rank results near (give together with lat)
-     *   $types (string): optional comma list of kinds to search (geo, accommodation,
-     *     attraction, attraction_product, eatery, airline, ship, cruise_line); omit for
-     *     every kind
-     *   $limit (integer): Rows in one page, 1 to 200 (default 50)
-     *   $offset (integer): Rows to skip before the page starts (default 0)
-     *   $undefined (string)
-     *   $undefined (string)
-     *   $undefined (string)
-     *
-     * @return array<string, mixed>
-     */
-    public function searchV2(?string $q = null, ?string $lat = null, ?string $lng = null, ?string $types = null, ?int $limit = null, ?int $offset = null, ?string $undefined = null, ?string $undefined = null, ?string $undefined = null): array
-    {
-        return $this->get('/search-v2', ['q' => $q, 'lat' => $lat, 'lng' => $lng, 'types' => $types, 'limit' => $limit, 'offset' => $offset, undefined => $undefined, undefined => $undefined, undefined => $undefined]);
-    }
-
-    /**
      * Resolve a place or venue name to every TripAdvisor location the site's search
      * returns for it, up to 20 best matches of each kind, deduplicated and grouped by kind
      * in this order: cities and regions, hotels, attractions, tours, restaurants,
@@ -621,17 +574,36 @@ class TripadvisorClient
      *   $types (string): optional comma list of kinds to keep: geo, accommodation,
      *     attraction, attraction_product, eatery, airline, ship, cruise_line (e.g. geo for
      *     cities and countries only); the filter keeps the ranking of the unfiltered list
-     *   $limit (integer): Rows in one page, 1 to 1000 (default 200)
-     *   $offset (integer): Rows to skip before the page starts (default 0)
-     *   $undefined (string)
-     *   $undefined (string)
      *   $undefined (string)
      *
      * @return array<string, mixed>
      */
-    public function searchV3(?string $q = null, ?string $lat = null, ?string $lng = null, ?string $types = null, ?int $limit = null, ?int $offset = null, ?string $undefined = null, ?string $undefined = null, ?string $undefined = null): array
+    public function searchGrouped(?string $q = null, ?string $lat = null, ?string $lng = null, ?string $types = null, ?string $undefined = null): array
     {
-        return $this->get('/search-v3', ['q' => $q, 'lat' => $lat, 'lng' => $lng, 'types' => $types, 'limit' => $limit, 'offset' => $offset, undefined => $undefined, undefined => $undefined, undefined => $undefined]);
+        return $this->get('/search-grouped', ['q' => $q, 'lat' => $lat, 'lng' => $lng, 'types' => $types, undefined => $undefined]);
+    }
+
+    /**
+     * Resolve a place or venue name to up to 10 TripAdvisor locations of any kind (cities,
+     * hotels, attractions, tours, restaurants, ...): id, name, type, parent, coordinates,
+     * URL and a thumbnail, optionally ranked toward a lat/lng point.
+     *
+     * Each successful request uses 5 credits.
+     *
+     * Parameters:
+     *   $q (string): place or venue name, e.g. a city, landmark or hotel
+     *   $lat (string): optional latitude to rank results near (give together with lng)
+     *   $lng (string): optional longitude to rank results near (give together with lat)
+     *   $types (string): optional comma list of kinds to search (geo, accommodation,
+     *     attraction, attraction_product, eatery, airline, ship, cruise_line); omit for
+     *     every kind
+     *   $undefined (string)
+     *
+     * @return array<string, mixed>
+     */
+    public function searchPlaces(?string $q = null, ?string $lat = null, ?string $lng = null, ?string $types = null, ?string $undefined = null): array
+    {
+        return $this->get('/search-places', ['q' => $q, 'lat' => $lat, 'lng' => $lng, 'types' => $types, undefined => $undefined]);
     }
 
     /**

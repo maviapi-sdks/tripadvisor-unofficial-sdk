@@ -102,22 +102,18 @@ public class TripadvisorClient {
      *     Nature & Parks, 56 Fun & Games, 20 Nightlife, 40 Spas & Wellness, 41 Classes &
      *     Workshops, 48 Zoos & Aquariums, 52 Water & Amusement Parks, 53 Casinos &
      *     Gambling, 55 Boat Tours & Water Sports
-     *   limit (integer): Rows in one page, 1 to 200 (default 50)
-     *   offset (integer): Rows to skip before the page starts (default 0)
-     *   undefined (string)
-     *   undefined (string)
      *   undefined (string)
      */
-    public String attractionsV2(Map<String, Object> params) {
-        return get("/attractions-v2", params);
+    public String attractionsReviewed(Map<String, Object> params) {
+        return get("/attractions-reviewed", params);
     }
 
     /**
      * Trip planner in one call: a place name (or geo_id) is resolved to its TripAdvisor
      * location, then its attractions, hotels or restaurants are listed 30 per page in the
-     * site's order (the rows of /attractions-v2, /hotels or /restaurants-v2 plus type and
-     * geo_id), optionally with the newest 15 reviews attached to the top N rows. An
-     * ambiguous or unknown name answers 400 with the candidate places.
+     * site's order (the rows of /attractions-reviewed, /hotels or /restaurants-filtered
+     * plus type and geo_id), optionally with the newest 15 reviews attached to the top N
+     * rows. An ambiguous or unknown name answers 400 with the candidate places.
      *
      * Each successful request uses 5 credits.
      *
@@ -250,14 +246,10 @@ public class TripadvisorClient {
      *   sort (string): POPULARITY (traveler ranked), BEST_VALUE, PRICE_LOW_TO_HIGH or
      *     DISTANCE (to the city center). One of: POPULARITY, BEST_VALUE,
      *     PRICE_LOW_TO_HIGH, DISTANCE
-     *   limit (integer): Rows in one page, 1 to 100 (default 30)
-     *   offset (integer): Rows to skip before the page starts (default 0)
-     *   undefined (string)
-     *   undefined (string)
      *   undefined (string)
      */
-    public String hotelOffersV2(Map<String, Object> params) {
-        return get("/hotel-offers-v2", params);
+    public String hotelOffersEveryHotel(Map<String, Object> params) {
+        return get("/hotel-offers-every-hotel", params);
     }
 
     /**
@@ -336,14 +328,10 @@ public class TripadvisorClient {
      * Parameters:
      *   id (string): TripAdvisor place id (the id the list endpoints return, the d<id>
      *     in a place URL), e.g. 250927
-     *   limit (integer): Rows in one page, 1 to 100 (default 100)
-     *   offset (integer): Rows to skip before the page starts (default 0)
-     *   undefined (string)
-     *   undefined (string)
      *   undefined (string)
      */
-    public String photosV2(Map<String, Object> params) {
-        return get("/photos-v2", params);
+    public String photosGallery(Map<String, Object> params) {
+        return get("/photos-gallery", params);
     }
 
     /**
@@ -404,14 +392,10 @@ public class TripadvisorClient {
      *   ids (string): comma list of up to 50 TripAdvisor place ids (hotels, restaurants
      *     or attractions from any list endpoint)
      *   photos (integer): photos per place, 0 to 20 (0 leaves them out)
-     *   limit (integer): Rows in one page, 1 to 50 (default 50)
-     *   offset (integer): Rows to skip before the page starts (default 0)
-     *   undefined (string)
-     *   undefined (string)
      *   undefined (string)
      */
-    public String placesBatchV2(Map<String, Object> params) {
-        return get("/places-batch-v2", params);
+    public String placesBatchSourced(Map<String, Object> params) {
+        return get("/places-batch-sourced", params);
     }
 
     /**
@@ -485,14 +469,10 @@ public class TripadvisorClient {
      *     10663, Italian or 4617); comma-separate several to match any of them
      *   price (string): optional price range: cheap (Cheap Eats), mid (Mid-range) or
      *     fine (Fine Dining); comma-separate several, e.g. cheap,mid
-     *   limit (integer): Rows in one page, 1 to 200 (default 50)
-     *   offset (integer): Rows to skip before the page starts (default 0)
-     *   undefined (string)
-     *   undefined (string)
      *   undefined (string)
      */
-    public String restaurantsV2(Map<String, Object> params) {
-        return get("/restaurants-v2", params);
+    public String restaurantsFiltered(Map<String, Object> params) {
+        return get("/restaurants-filtered", params);
     }
 
     /**
@@ -543,30 +523,6 @@ public class TripadvisorClient {
     }
 
     /**
-     * Resolve a place or venue name to up to 10 TripAdvisor locations of any kind (cities,
-     * hotels, attractions, tours, restaurants, ...): id, name, type, parent, coordinates,
-     * URL and a thumbnail, optionally ranked toward a lat/lng point.
-     *
-     * Each successful request uses 5 credits.
-     *
-     * Parameters:
-     *   q (string): place or venue name, e.g. a city, landmark or hotel
-     *   lat (string): optional latitude to rank results near (give together with lng)
-     *   lng (string): optional longitude to rank results near (give together with lat)
-     *   types (string): optional comma list of kinds to search (geo, accommodation,
-     *     attraction, attraction_product, eatery, airline, ship, cruise_line); omit for
-     *     every kind
-     *   limit (integer): Rows in one page, 1 to 200 (default 50)
-     *   offset (integer): Rows to skip before the page starts (default 0)
-     *   undefined (string)
-     *   undefined (string)
-     *   undefined (string)
-     */
-    public String searchV2(Map<String, Object> params) {
-        return get("/search-v2", params);
-    }
-
-    /**
      * Resolve a place or venue name to every TripAdvisor location the site's search
      * returns for it, up to 20 best matches of each kind, deduplicated and grouped by kind
      * in this order: cities and regions, hotels, attractions, tours, restaurants,
@@ -582,14 +538,30 @@ public class TripadvisorClient {
      *   types (string): optional comma list of kinds to keep: geo, accommodation,
      *     attraction, attraction_product, eatery, airline, ship, cruise_line (e.g. geo for
      *     cities and countries only); the filter keeps the ranking of the unfiltered list
-     *   limit (integer): Rows in one page, 1 to 1000 (default 200)
-     *   offset (integer): Rows to skip before the page starts (default 0)
-     *   undefined (string)
-     *   undefined (string)
      *   undefined (string)
      */
-    public String searchV3(Map<String, Object> params) {
-        return get("/search-v3", params);
+    public String searchGrouped(Map<String, Object> params) {
+        return get("/search-grouped", params);
+    }
+
+    /**
+     * Resolve a place or venue name to up to 10 TripAdvisor locations of any kind (cities,
+     * hotels, attractions, tours, restaurants, ...): id, name, type, parent, coordinates,
+     * URL and a thumbnail, optionally ranked toward a lat/lng point.
+     *
+     * Each successful request uses 5 credits.
+     *
+     * Parameters:
+     *   q (string): place or venue name, e.g. a city, landmark or hotel
+     *   lat (string): optional latitude to rank results near (give together with lng)
+     *   lng (string): optional longitude to rank results near (give together with lat)
+     *   types (string): optional comma list of kinds to search (geo, accommodation,
+     *     attraction, attraction_product, eatery, airline, ship, cruise_line); omit for
+     *     every kind
+     *   undefined (string)
+     */
+    public String searchPlaces(Map<String, Object> params) {
+        return get("/search-places", params);
     }
 
     private static String first(String... values) {

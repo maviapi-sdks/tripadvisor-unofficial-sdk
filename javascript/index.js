@@ -50,16 +50,16 @@ export class TripadvisorClient {
    *
    * Each successful request uses 5 credits.
    */
-  attractionsV2(params = {}) {
-    return this.request("/attractions-v2", params, []);
+  attractionsReviewed(params = {}) {
+    return this.request("/attractions-reviewed", params, []);
   }
 
   /**
    * Trip planner in one call: a place name (or geo_id) is resolved to its TripAdvisor
    * location, then its attractions, hotels or restaurants are listed 30 per page in the
-   * site's order (the rows of /attractions-v2, /hotels or /restaurants-v2 plus type and
-   * geo_id), optionally with the newest 15 reviews attached to the top N rows. An
-   * ambiguous or unknown name answers 400 with the candidate places.
+   * site's order (the rows of /attractions-reviewed, /hotels or /restaurants-filtered
+   * plus type and geo_id), optionally with the newest 15 reviews attached to the top N
+   * rows. An ambiguous or unknown name answers 400 with the candidate places.
    *
    * Each successful request uses 5 credits.
    */
@@ -129,8 +129,8 @@ export class TripadvisorClient {
    *
    * Each successful request uses 5 credits.
    */
-  hotelOffersV2(params = {}) {
-    return this.request("/hotel-offers-v2", params, []);
+  hotelOffersEveryHotel(params = {}) {
+    return this.request("/hotel-offers-every-hotel", params, []);
   }
 
   /**
@@ -177,8 +177,8 @@ export class TripadvisorClient {
    *
    * Each successful request uses 5 credits.
    */
-  photosV2(params = {}) {
-    return this.request("/photos-v2", params, []);
+  photosGallery(params = {}) {
+    return this.request("/photos-gallery", params, []);
   }
 
   /**
@@ -215,8 +215,8 @@ export class TripadvisorClient {
    *
    * Each successful request uses 5 credits.
    */
-  placesBatchV2(params = {}) {
-    return this.request("/places-batch-v2", params, []);
+  placesBatchSourced(params = {}) {
+    return this.request("/places-batch-sourced", params, []);
   }
 
   /**
@@ -257,8 +257,8 @@ export class TripadvisorClient {
    *
    * Each successful request uses 5 credits.
    */
-  restaurantsV2(params = {}) {
-    return this.request("/restaurants-v2", params, []);
+  restaurantsFiltered(params = {}) {
+    return this.request("/restaurants-filtered", params, []);
   }
 
   /**
@@ -284,17 +284,6 @@ export class TripadvisorClient {
   }
 
   /**
-   * Resolve a place or venue name to up to 10 TripAdvisor locations of any kind (cities,
-   * hotels, attractions, tours, restaurants, ...): id, name, type, parent, coordinates,
-   * URL and a thumbnail, optionally ranked toward a lat/lng point.
-   *
-   * Each successful request uses 5 credits.
-   */
-  searchV2(params = {}) {
-    return this.request("/search-v2", params, []);
-  }
-
-  /**
    * Resolve a place or venue name to every TripAdvisor location the site's search
    * returns for it, up to 20 best matches of each kind, deduplicated and grouped by kind
    * in this order: cities and regions, hotels, attractions, tours, restaurants,
@@ -303,8 +292,19 @@ export class TripadvisorClient {
    *
    * Each successful request uses 5 credits.
    */
-  searchV3(params = {}) {
-    return this.request("/search-v3", params, []);
+  searchGrouped(params = {}) {
+    return this.request("/search-grouped", params, []);
+  }
+
+  /**
+   * Resolve a place or venue name to up to 10 TripAdvisor locations of any kind (cities,
+   * hotels, attractions, tours, restaurants, ...): id, name, type, parent, coordinates,
+   * URL and a thumbnail, optionally ranked toward a lat/lng point.
+   *
+   * Each successful request uses 5 credits.
+   */
+  searchPlaces(params = {}) {
+    return this.request("/search-places", params, []);
   }
 
   /** GET one endpoint path. Parameters named in the path go there, the rest in the query. */

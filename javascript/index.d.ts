@@ -39,7 +39,7 @@ export interface AttractionsParams {
   undefined?: string;
 }
 
-export interface AttractionsV2Params {
+export interface AttractionsReviewedParams {
   /**
    * TripAdvisor geo_id of the city, region or country (from /search), e.g. 293974 for
    * Istanbul
@@ -56,16 +56,6 @@ export interface AttractionsV2Params {
    * Sports
    */
   "category"?: string;
-  /**
-   * Rows in one page, 1 to 200 (default 50)
-   */
-  "limit"?: number;
-  /**
-   * Rows to skip before the page starts (default 0)
-   */
-  "offset"?: number;
-  undefined?: string;
-  undefined?: string;
   undefined?: string;
 }
 
@@ -186,7 +176,7 @@ export interface HotelOffersAllParams {
   undefined?: string;
 }
 
-export interface HotelOffersV2Params {
+export interface HotelOffersEveryHotelParams {
   /**
    * TripAdvisor geo_id (from /search), e.g. 187147 Paris, 60763 New York City
    */
@@ -220,16 +210,6 @@ export interface HotelOffersV2Params {
    * center). One of: POPULARITY, BEST_VALUE, PRICE_LOW_TO_HIGH, DISTANCE
    */
   "sort"?: string;
-  /**
-   * Rows in one page, 1 to 100 (default 30)
-   */
-  "limit"?: number;
-  /**
-   * Rows to skip before the page starts (default 0)
-   */
-  "offset"?: number;
-  undefined?: string;
-  undefined?: string;
   undefined?: string;
 }
 
@@ -294,22 +274,12 @@ export interface PhotosParams {
   undefined?: string;
 }
 
-export interface PhotosV2Params {
+export interface PhotosGalleryParams {
   /**
    * TripAdvisor place id (the id the list endpoints return, the d<id> in a place URL),
    * e.g. 250927
    */
   "id"?: string;
-  /**
-   * Rows in one page, 1 to 100 (default 100)
-   */
-  "limit"?: number;
-  /**
-   * Rows to skip before the page starts (default 0)
-   */
-  "offset"?: number;
-  undefined?: string;
-  undefined?: string;
   undefined?: string;
 }
 
@@ -355,7 +325,7 @@ export interface PlacesBatchParams {
   undefined?: string;
 }
 
-export interface PlacesBatchV2Params {
+export interface PlacesBatchSourcedParams {
   /**
    * comma list of up to 50 TripAdvisor place ids (hotels, restaurants or attractions
    * from any list endpoint)
@@ -365,16 +335,6 @@ export interface PlacesBatchV2Params {
    * photos per place, 0 to 20 (0 leaves them out)
    */
   "photos"?: number;
-  /**
-   * Rows in one page, 1 to 50 (default 50)
-   */
-  "limit"?: number;
-  /**
-   * Rows to skip before the page starts (default 0)
-   */
-  "offset"?: number;
-  undefined?: string;
-  undefined?: string;
   undefined?: string;
 }
 
@@ -435,7 +395,7 @@ export interface RestaurantsParams {
   undefined?: string;
 }
 
-export interface RestaurantsV2Params {
+export interface RestaurantsFilteredParams {
   /**
    * TripAdvisor geo_id of a city (from /search), e.g. 293974 for Istanbul
    */
@@ -454,16 +414,6 @@ export interface RestaurantsV2Params {
    * comma-separate several, e.g. cheap,mid
    */
   "price"?: string;
-  /**
-   * Rows in one page, 1 to 200 (default 50)
-   */
-  "limit"?: number;
-  /**
-   * Rows to skip before the page starts (default 0)
-   */
-  "offset"?: number;
-  undefined?: string;
-  undefined?: string;
   undefined?: string;
 }
 
@@ -524,38 +474,7 @@ export interface SearchParams {
   undefined?: string;
 }
 
-export interface SearchV2Params {
-  /**
-   * place or venue name, e.g. a city, landmark or hotel
-   */
-  "q"?: string;
-  /**
-   * optional latitude to rank results near (give together with lng)
-   */
-  "lat"?: string;
-  /**
-   * optional longitude to rank results near (give together with lat)
-   */
-  "lng"?: string;
-  /**
-   * optional comma list of kinds to search (geo, accommodation, attraction,
-   * attraction_product, eatery, airline, ship, cruise_line); omit for every kind
-   */
-  "types"?: string;
-  /**
-   * Rows in one page, 1 to 200 (default 50)
-   */
-  "limit"?: number;
-  /**
-   * Rows to skip before the page starts (default 0)
-   */
-  "offset"?: number;
-  undefined?: string;
-  undefined?: string;
-  undefined?: string;
-}
-
-export interface SearchV3Params {
+export interface SearchGroupedParams {
   /**
    * place or venue name, e.g. a city, landmark or hotel
    */
@@ -574,16 +493,27 @@ export interface SearchV3Params {
    * countries only); the filter keeps the ranking of the unfiltered list
    */
   "types"?: string;
-  /**
-   * Rows in one page, 1 to 1000 (default 200)
-   */
-  "limit"?: number;
-  /**
-   * Rows to skip before the page starts (default 0)
-   */
-  "offset"?: number;
   undefined?: string;
-  undefined?: string;
+}
+
+export interface SearchPlacesParams {
+  /**
+   * place or venue name, e.g. a city, landmark or hotel
+   */
+  "q"?: string;
+  /**
+   * optional latitude to rank results near (give together with lng)
+   */
+  "lat"?: string;
+  /**
+   * optional longitude to rank results near (give together with lat)
+   */
+  "lng"?: string;
+  /**
+   * optional comma list of kinds to search (geo, accommodation, attraction,
+   * attraction_product, eatery, airline, ship, cruise_line); omit for every kind
+   */
+  "types"?: string;
   undefined?: string;
 }
 
@@ -629,19 +559,15 @@ export declare class TripadvisorClient {
    *     Nature & Parks, 56 Fun & Games, 20 Nightlife, 40 Spas & Wellness, 41 Classes &
    *     Workshops, 48 Zoos & Aquariums, 52 Water & Amusement Parks, 53 Casinos &
    *     Gambling, 55 Boat Tours & Water Sports
-   *   limit (integer): Rows in one page, 1 to 200 (default 50)
-   *   offset (integer): Rows to skip before the page starts (default 0)
-   *   undefined (string)
-   *   undefined (string)
    *   undefined (string)
    */
-  attractionsV2(params?: AttractionsV2Params): Promise<Record<string, any>>;
+  attractionsReviewed(params?: AttractionsReviewedParams): Promise<Record<string, any>>;
   /**
    * Trip planner in one call: a place name (or geo_id) is resolved to its TripAdvisor
    * location, then its attractions, hotels or restaurants are listed 30 per page in the
-   * site's order (the rows of /attractions-v2, /hotels or /restaurants-v2 plus type and
-   * geo_id), optionally with the newest 15 reviews attached to the top N rows. An
-   * ambiguous or unknown name answers 400 with the candidate places.
+   * site's order (the rows of /attractions-reviewed, /hotels or /restaurants-filtered
+   * plus type and geo_id), optionally with the newest 15 reviews attached to the top N
+   * rows. An ambiguous or unknown name answers 400 with the candidate places.
    *
    * Each successful request uses 5 credits.
    *
@@ -762,13 +688,9 @@ export declare class TripadvisorClient {
    *   sort (string): POPULARITY (traveler ranked), BEST_VALUE, PRICE_LOW_TO_HIGH or
    *     DISTANCE (to the city center). One of: POPULARITY, BEST_VALUE,
    *     PRICE_LOW_TO_HIGH, DISTANCE
-   *   limit (integer): Rows in one page, 1 to 100 (default 30)
-   *   offset (integer): Rows to skip before the page starts (default 0)
-   *   undefined (string)
-   *   undefined (string)
    *   undefined (string)
    */
-  hotelOffersV2(params?: HotelOffersV2Params): Promise<Record<string, any>>;
+  hotelOffersEveryHotel(params?: HotelOffersEveryHotelParams): Promise<Record<string, any>>;
   /**
    * Hotels and other lodging in a location, 30 per page in the site's traveler-ranked
    * order (sponsored placements left out): rank, id, name, URL, rating, review count,
@@ -836,13 +758,9 @@ export declare class TripadvisorClient {
    * Parameters:
    *   id (string): TripAdvisor place id (the id the list endpoints return, the d<id>
    *     in a place URL), e.g. 250927
-   *   limit (integer): Rows in one page, 1 to 100 (default 100)
-   *   offset (integer): Rows to skip before the page starts (default 0)
-   *   undefined (string)
-   *   undefined (string)
    *   undefined (string)
    */
-  photosV2(params?: PhotosV2Params): Promise<Record<string, any>>;
+  photosGallery(params?: PhotosGalleryParams): Promise<Record<string, any>>;
   /**
    * Full detail for one place (hotel, restaurant or attraction): name, rating, review
    * count, ranking in its city, price level, description, photo count, phone, address,
@@ -895,13 +813,9 @@ export declare class TripadvisorClient {
    *   ids (string): comma list of up to 50 TripAdvisor place ids (hotels, restaurants
    *     or attractions from any list endpoint)
    *   photos (integer): photos per place, 0 to 20 (0 leaves them out)
-   *   limit (integer): Rows in one page, 1 to 50 (default 50)
-   *   offset (integer): Rows to skip before the page starts (default 0)
-   *   undefined (string)
-   *   undefined (string)
    *   undefined (string)
    */
-  placesBatchV2(params?: PlacesBatchV2Params): Promise<Record<string, any>>;
+  placesBatchSourced(params?: PlacesBatchSourcedParams): Promise<Record<string, any>>;
   /**
    * Places inside a map box, in the site's order (up to 750 attractions or restaurants,
    * up to 100 hotels): attractions, restaurants or hotels, each with id, name, geo_id,
@@ -967,13 +881,9 @@ export declare class TripadvisorClient {
    *     10663, Italian or 4617); comma-separate several to match any of them
    *   price (string): optional price range: cheap (Cheap Eats), mid (Mid-range) or
    *     fine (Fine Dining); comma-separate several, e.g. cheap,mid
-   *   limit (integer): Rows in one page, 1 to 200 (default 50)
-   *   offset (integer): Rows to skip before the page starts (default 0)
-   *   undefined (string)
-   *   undefined (string)
    *   undefined (string)
    */
-  restaurantsV2(params?: RestaurantsV2Params): Promise<Record<string, any>>;
+  restaurantsFiltered(params?: RestaurantsFilteredParams): Promise<Record<string, any>>;
   /**
    * Traveler reviews of one place (hotel, restaurant or attraction), newest first, 15
    * per page: id, rating, title, text, published date, stay/visit date (the site gives
@@ -1016,27 +926,6 @@ export declare class TripadvisorClient {
    */
   search(params?: SearchParams): Promise<Record<string, any>>;
   /**
-   * Resolve a place or venue name to up to 10 TripAdvisor locations of any kind (cities,
-   * hotels, attractions, tours, restaurants, ...): id, name, type, parent, coordinates,
-   * URL and a thumbnail, optionally ranked toward a lat/lng point.
-   *
-   * Each successful request uses 5 credits.
-   *
-   * Parameters:
-   *   q (string): place or venue name, e.g. a city, landmark or hotel
-   *   lat (string): optional latitude to rank results near (give together with lng)
-   *   lng (string): optional longitude to rank results near (give together with lat)
-   *   types (string): optional comma list of kinds to search (geo, accommodation,
-   *     attraction, attraction_product, eatery, airline, ship, cruise_line); omit for
-   *     every kind
-   *   limit (integer): Rows in one page, 1 to 200 (default 50)
-   *   offset (integer): Rows to skip before the page starts (default 0)
-   *   undefined (string)
-   *   undefined (string)
-   *   undefined (string)
-   */
-  searchV2(params?: SearchV2Params): Promise<Record<string, any>>;
-  /**
    * Resolve a place or venue name to every TripAdvisor location the site's search
    * returns for it, up to 20 best matches of each kind, deduplicated and grouped by kind
    * in this order: cities and regions, hotels, attractions, tours, restaurants,
@@ -1052,11 +941,24 @@ export declare class TripadvisorClient {
    *   types (string): optional comma list of kinds to keep: geo, accommodation,
    *     attraction, attraction_product, eatery, airline, ship, cruise_line (e.g. geo for
    *     cities and countries only); the filter keeps the ranking of the unfiltered list
-   *   limit (integer): Rows in one page, 1 to 1000 (default 200)
-   *   offset (integer): Rows to skip before the page starts (default 0)
-   *   undefined (string)
-   *   undefined (string)
    *   undefined (string)
    */
-  searchV3(params?: SearchV3Params): Promise<Record<string, any>>;
+  searchGrouped(params?: SearchGroupedParams): Promise<Record<string, any>>;
+  /**
+   * Resolve a place or venue name to up to 10 TripAdvisor locations of any kind (cities,
+   * hotels, attractions, tours, restaurants, ...): id, name, type, parent, coordinates,
+   * URL and a thumbnail, optionally ranked toward a lat/lng point.
+   *
+   * Each successful request uses 5 credits.
+   *
+   * Parameters:
+   *   q (string): place or venue name, e.g. a city, landmark or hotel
+   *   lat (string): optional latitude to rank results near (give together with lng)
+   *   lng (string): optional longitude to rank results near (give together with lat)
+   *   types (string): optional comma list of kinds to search (geo, accommodation,
+   *     attraction, attraction_product, eatery, airline, ship, cruise_line); omit for
+   *     every kind
+   *   undefined (string)
+   */
+  searchPlaces(params?: SearchPlacesParams): Promise<Record<string, any>>;
 }

@@ -72,20 +72,16 @@ module TripadvisorSdk
     #     Nature & Parks, 56 Fun & Games, 20 Nightlife, 40 Spas & Wellness, 41 Classes &
     #     Workshops, 48 Zoos & Aquariums, 52 Water & Amusement Parks, 53 Casinos &
     #     Gambling, 55 Boat Tours & Water Sports
-    #   limit (integer): Rows in one page, 1 to 200 (default 50)
-    #   offset (integer): Rows to skip before the page starts (default 0)
     #   undefined (string)
-    #   undefined (string)
-    #   undefined (string)
-    def attractions_v2(**params)
-      get("/attractions-v2", params, %w[])
+    def attractions_reviewed(**params)
+      get("/attractions-reviewed", params, %w[])
     end
 
     # Trip planner in one call: a place name (or geo_id) is resolved to its TripAdvisor
     # location, then its attractions, hotels or restaurants are listed 30 per page in the
-    # site's order (the rows of /attractions-v2, /hotels or /restaurants-v2 plus type and
-    # geo_id), optionally with the newest 15 reviews attached to the top N rows. An
-    # ambiguous or unknown name answers 400 with the candidate places.
+    # site's order (the rows of /attractions-reviewed, /hotels or /restaurants-filtered
+    # plus type and geo_id), optionally with the newest 15 reviews attached to the top N
+    # rows. An ambiguous or unknown name answers 400 with the candidate places.
     #
     # Each successful request uses 5 credits.
     #
@@ -210,13 +206,9 @@ module TripadvisorSdk
     #   sort (string): POPULARITY (traveler ranked), BEST_VALUE, PRICE_LOW_TO_HIGH or
     #     DISTANCE (to the city center). One of: POPULARITY, BEST_VALUE,
     #     PRICE_LOW_TO_HIGH, DISTANCE
-    #   limit (integer): Rows in one page, 1 to 100 (default 30)
-    #   offset (integer): Rows to skip before the page starts (default 0)
     #   undefined (string)
-    #   undefined (string)
-    #   undefined (string)
-    def hotel_offers_v2(**params)
-      get("/hotel-offers-v2", params, %w[])
+    def hotel_offers_every_hotel(**params)
+      get("/hotel-offers-every-hotel", params, %w[])
     end
 
     # Hotels and other lodging in a location, 30 per page in the site's traveler-ranked
@@ -288,13 +280,9 @@ module TripadvisorSdk
     # Parameters:
     #   id (string): TripAdvisor place id (the id the list endpoints return, the d<id>
     #     in a place URL), e.g. 250927
-    #   limit (integer): Rows in one page, 1 to 100 (default 100)
-    #   offset (integer): Rows to skip before the page starts (default 0)
     #   undefined (string)
-    #   undefined (string)
-    #   undefined (string)
-    def photos_v2(**params)
-      get("/photos-v2", params, %w[])
+    def photos_gallery(**params)
+      get("/photos-gallery", params, %w[])
     end
 
     # Full detail for one place (hotel, restaurant or attraction): name, rating, review
@@ -350,13 +338,9 @@ module TripadvisorSdk
     #   ids (string): comma list of up to 50 TripAdvisor place ids (hotels, restaurants
     #     or attractions from any list endpoint)
     #   photos (integer): photos per place, 0 to 20 (0 leaves them out)
-    #   limit (integer): Rows in one page, 1 to 50 (default 50)
-    #   offset (integer): Rows to skip before the page starts (default 0)
     #   undefined (string)
-    #   undefined (string)
-    #   undefined (string)
-    def places_batch_v2(**params)
-      get("/places-batch-v2", params, %w[])
+    def places_batch_sourced(**params)
+      get("/places-batch-sourced", params, %w[])
     end
 
     # Places inside a map box, in the site's order (up to 750 attractions or restaurants,
@@ -425,13 +409,9 @@ module TripadvisorSdk
     #     10663, Italian or 4617); comma-separate several to match any of them
     #   price (string): optional price range: cheap (Cheap Eats), mid (Mid-range) or
     #     fine (Fine Dining); comma-separate several, e.g. cheap,mid
-    #   limit (integer): Rows in one page, 1 to 200 (default 50)
-    #   offset (integer): Rows to skip before the page starts (default 0)
     #   undefined (string)
-    #   undefined (string)
-    #   undefined (string)
-    def restaurants_v2(**params)
-      get("/restaurants-v2", params, %w[])
+    def restaurants_filtered(**params)
+      get("/restaurants-filtered", params, %w[])
     end
 
     # Traveler reviews of one place (hotel, restaurant or attraction), newest first, 15
@@ -477,28 +457,6 @@ module TripadvisorSdk
       get("/search", params, %w[])
     end
 
-    # Resolve a place or venue name to up to 10 TripAdvisor locations of any kind (cities,
-    # hotels, attractions, tours, restaurants, ...): id, name, type, parent, coordinates,
-    # URL and a thumbnail, optionally ranked toward a lat/lng point.
-    #
-    # Each successful request uses 5 credits.
-    #
-    # Parameters:
-    #   q (string): place or venue name, e.g. a city, landmark or hotel
-    #   lat (string): optional latitude to rank results near (give together with lng)
-    #   lng (string): optional longitude to rank results near (give together with lat)
-    #   types (string): optional comma list of kinds to search (geo, accommodation,
-    #     attraction, attraction_product, eatery, airline, ship, cruise_line); omit for
-    #     every kind
-    #   limit (integer): Rows in one page, 1 to 200 (default 50)
-    #   offset (integer): Rows to skip before the page starts (default 0)
-    #   undefined (string)
-    #   undefined (string)
-    #   undefined (string)
-    def search_v2(**params)
-      get("/search-v2", params, %w[])
-    end
-
     # Resolve a place or venue name to every TripAdvisor location the site's search
     # returns for it, up to 20 best matches of each kind, deduplicated and grouped by kind
     # in this order: cities and regions, hotels, attractions, tours, restaurants,
@@ -514,13 +472,27 @@ module TripadvisorSdk
     #   types (string): optional comma list of kinds to keep: geo, accommodation,
     #     attraction, attraction_product, eatery, airline, ship, cruise_line (e.g. geo for
     #     cities and countries only); the filter keeps the ranking of the unfiltered list
-    #   limit (integer): Rows in one page, 1 to 1000 (default 200)
-    #   offset (integer): Rows to skip before the page starts (default 0)
     #   undefined (string)
+    def search_grouped(**params)
+      get("/search-grouped", params, %w[])
+    end
+
+    # Resolve a place or venue name to up to 10 TripAdvisor locations of any kind (cities,
+    # hotels, attractions, tours, restaurants, ...): id, name, type, parent, coordinates,
+    # URL and a thumbnail, optionally ranked toward a lat/lng point.
+    #
+    # Each successful request uses 5 credits.
+    #
+    # Parameters:
+    #   q (string): place or venue name, e.g. a city, landmark or hotel
+    #   lat (string): optional latitude to rank results near (give together with lng)
+    #   lng (string): optional longitude to rank results near (give together with lat)
+    #   types (string): optional comma list of kinds to search (geo, accommodation,
+    #     attraction, attraction_product, eatery, airline, ship, cruise_line); omit for
+    #     every kind
     #   undefined (string)
-    #   undefined (string)
-    def search_v3(**params)
-      get("/search-v3", params, %w[])
+    def search_places(**params)
+      get("/search-places", params, %w[])
     end
 
     private

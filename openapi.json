@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Tripadvisor API",
-    "version": "2026-11-28",
+    "version": "2026-12-01",
     "description": "Trip-planning data from Tripadvisor: geo search plus attractions, restaurants and hotels by location (geo_id), with ratings, reviews, price and coordinates. Resolve a place name with /search, then list with /attractions, /restaurants, /hotels.\n\nEvery request needs an API key in the `Authorization: Bearer <key>` header. Create one at https://maviapi.com/dashboard/keys. A successful request uses one credit, unless its operation says more (`x-credits`). That price covers 200 rows (or the operation's `x-credits-rows`); a request that returns more pays it again for each further page of that many rows. The `x-maviapi-credits` response header says what a request cost. A query param an operation does not take is ignored and named in the `x-maviapi-unknown-params` response header; send the `x-maviapi-strict: 1` request header to have such a request refused with a free `400 unknown_param` instead.\n\nEndpoint reference with live examples: https://maviapi.com/apis/tripadvisor",
     "termsOfService": "https://maviapi.com/terms"
   },
@@ -373,9 +373,9 @@
         }
       }
     },
-    "/attractions-v2": {
+    "/attractions-reviewed": {
       "get": {
-        "operationId": "attractionsV2",
+        "operationId": "attractionsReviewed",
         "summary": "Attractions V2",
         "description": "Reviewed attractions in a location, in the site's traveler-favorite order, optionally limited to one category; each page covers 30 site ranks, and attractions that have no reviews yet are left out (so a page can hold fewer than 30). Each row has rank, id, name, URL, rating, review count, type string, price teaser, description, coordinates, image, top-level categories, type tags (id/name) and neighborhood. Also returns the total count, whether a next page exists and the categories the location offers with their counts.\n\nEach successful request uses 5 credits.",
         "x-credits": 5,
@@ -430,35 +430,6 @@
                 }
               ]
             }
-          },
-          {
-            "name": "limit",
-            "in": "query",
-            "required": false,
-            "description": "Rows in one page, 1 to 200 (default 50).",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 200,
-              "default": 50
-            }
-          },
-          {
-            "name": "offset",
-            "in": "query",
-            "required": false,
-            "description": "Rows to skip before the page starts (default 0).",
-            "schema": {
-              "type": "integer",
-              "minimum": 0,
-              "default": 0
-            }
-          },
-          {
-            "$ref": "#/components/parameters/Fields"
-          },
-          {
-            "$ref": "#/components/parameters/Cursor"
           },
           {
             "$ref": "#/components/parameters/MaxAge"
@@ -780,29 +751,6 @@
                     "source": {
                       "description": "Where the data was read from."
                     },
-                    "pagination": {
-                      "type": "object",
-                      "properties": {
-                        "total": {
-                          "type": "integer"
-                        },
-                        "limit": {
-                          "type": "integer"
-                        },
-                        "offset": {
-                          "type": "integer"
-                        },
-                        "count": {
-                          "type": "integer"
-                        },
-                        "has_more": {
-                          "type": "boolean"
-                        },
-                        "next_cursor": {
-                          "$ref": "#/components/schemas/NextCursor"
-                        }
-                      }
-                    },
                     "fetched_at": {
                       "$ref": "#/components/schemas/FetchedAt"
                     },
@@ -831,9 +779,6 @@
           "403": {
             "$ref": "#/components/responses/AccountSuspended"
           },
-          "410": {
-            "$ref": "#/components/responses/CursorExpired"
-          },
           "429": {
             "$ref": "#/components/responses/RateLimited"
           },
@@ -847,7 +792,7 @@
       "get": {
         "operationId": "explore",
         "summary": "Explore",
-        "description": "Trip planner in one call: a place name (or geo_id) is resolved to its TripAdvisor location, then its attractions, hotels or restaurants are listed 30 per page in the site's order (the rows of /attractions-v2, /hotels or /restaurants-v2 plus type and geo_id), optionally with the newest 15 reviews attached to the top N rows. An ambiguous or unknown name answers 400 with the candidate places.\n\nEach successful request uses 5 credits.",
+        "description": "Trip planner in one call: a place name (or geo_id) is resolved to its TripAdvisor location, then its attractions, hotels or restaurants are listed 30 per page in the site's order (the rows of /attractions-reviewed, /hotels or /restaurants-filtered plus type and geo_id), optionally with the newest 15 reviews attached to the top N rows. An ambiguous or unknown name answers 400 with the candidate places.\n\nEach successful request uses 5 credits.",
         "x-credits": 5,
         "parameters": [
           {
@@ -2460,9 +2405,9 @@
         }
       }
     },
-    "/hotel-offers-v2": {
+    "/hotel-offers-every-hotel": {
       "get": {
-        "operationId": "hotelOffersV2",
+        "operationId": "hotelOffersEveryHotel",
         "summary": "Hotel Offers V2",
         "description": "Live, dated hotel offers for a location: every hotel the location lists, in the chosen order (sponsored placements left out), each with rank, id, name, URL, rating, review count, lowest partner offer and featured partner offer (nightly price incl. mandatory fees, formatted in the requested currency; null when no partner has availability), award, image and neighborhood. Also returns the site's hotel count for the location and whether partner offers had finished loading.\n\nEach successful request uses 5 credits.",
         "x-credits": 5,
@@ -2575,35 +2520,6 @@
               "default": "POPULARITY"
             },
             "example": "POPULARITY"
-          },
-          {
-            "name": "limit",
-            "in": "query",
-            "required": false,
-            "description": "Rows in one page, 1 to 100 (default 30).",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100,
-              "default": 30
-            }
-          },
-          {
-            "name": "offset",
-            "in": "query",
-            "required": false,
-            "description": "Rows to skip before the page starts (default 0).",
-            "schema": {
-              "type": "integer",
-              "minimum": 0,
-              "default": 0
-            }
-          },
-          {
-            "$ref": "#/components/parameters/Fields"
-          },
-          {
-            "$ref": "#/components/parameters/Cursor"
           },
           {
             "$ref": "#/components/parameters/MaxAge"
@@ -2866,29 +2782,6 @@
                     "source": {
                       "description": "Where the data was read from."
                     },
-                    "pagination": {
-                      "type": "object",
-                      "properties": {
-                        "total": {
-                          "type": "integer"
-                        },
-                        "limit": {
-                          "type": "integer"
-                        },
-                        "offset": {
-                          "type": "integer"
-                        },
-                        "count": {
-                          "type": "integer"
-                        },
-                        "has_more": {
-                          "type": "boolean"
-                        },
-                        "next_cursor": {
-                          "$ref": "#/components/schemas/NextCursor"
-                        }
-                      }
-                    },
                     "fetched_at": {
                       "$ref": "#/components/schemas/FetchedAt"
                     },
@@ -2916,9 +2809,6 @@
           },
           "403": {
             "$ref": "#/components/responses/AccountSuspended"
-          },
-          "410": {
-            "$ref": "#/components/responses/CursorExpired"
           },
           "429": {
             "$ref": "#/components/responses/RateLimited"
@@ -4225,9 +4115,9 @@
         }
       }
     },
-    "/photos-v2": {
+    "/photos-gallery": {
       "get": {
-        "operationId": "photosV2",
+        "operationId": "photosGallery",
         "summary": "Photos V2",
         "description": "The photo gallery of one place (hotel, restaurant or attraction), up to 100 photos in the site's gallery order, with the place's total photo count: photo id, largest rendition URL and size, caption, author, author profile, who supplied it (TRAVELER, OWNER, MANAGEMENT, ...) and upload time.\n\nEach successful request uses 5 credits.",
         "x-credits": 5,
@@ -4242,35 +4132,6 @@
               "default": "250927"
             },
             "example": "250927"
-          },
-          {
-            "name": "limit",
-            "in": "query",
-            "required": false,
-            "description": "Rows in one page, 1 to 100 (default 100).",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100,
-              "default": 100
-            }
-          },
-          {
-            "name": "offset",
-            "in": "query",
-            "required": false,
-            "description": "Rows to skip before the page starts (default 0).",
-            "schema": {
-              "type": "integer",
-              "minimum": 0,
-              "default": 0
-            }
-          },
-          {
-            "$ref": "#/components/parameters/Fields"
-          },
-          {
-            "$ref": "#/components/parameters/Cursor"
           },
           {
             "$ref": "#/components/parameters/MaxAge"
@@ -4468,29 +4329,6 @@
                     "source": {
                       "description": "Where the data was read from."
                     },
-                    "pagination": {
-                      "type": "object",
-                      "properties": {
-                        "total": {
-                          "type": "integer"
-                        },
-                        "limit": {
-                          "type": "integer"
-                        },
-                        "offset": {
-                          "type": "integer"
-                        },
-                        "count": {
-                          "type": "integer"
-                        },
-                        "has_more": {
-                          "type": "boolean"
-                        },
-                        "next_cursor": {
-                          "$ref": "#/components/schemas/NextCursor"
-                        }
-                      }
-                    },
                     "fetched_at": {
                       "$ref": "#/components/schemas/FetchedAt"
                     },
@@ -4518,9 +4356,6 @@
           },
           "403": {
             "$ref": "#/components/responses/AccountSuspended"
-          },
-          "410": {
-            "$ref": "#/components/responses/CursorExpired"
           },
           "429": {
             "$ref": "#/components/responses/RateLimited"
@@ -5426,9 +5261,9 @@
         }
       }
     },
-    "/places-batch-v2": {
+    "/places-batch-sourced": {
       "get": {
-        "operationId": "placesBatchV2",
+        "operationId": "placesBatchSourced",
         "summary": "Places Batch V2",
         "description": "Same as /places-batch, plus where each place's coordinates came from: coordinates.source is place_page (the place's own page) or city_centre (the centre of its city, for tours and places the site never pinned), and coordinates.precise is true only for place_page.\n\nEach successful request uses 5 credits.",
         "x-credits": 5,
@@ -5454,35 +5289,6 @@
               "default": 5
             },
             "example": 5
-          },
-          {
-            "name": "limit",
-            "in": "query",
-            "required": false,
-            "description": "Rows in one page, 1 to 50 (default 50).",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 50,
-              "default": 50
-            }
-          },
-          {
-            "name": "offset",
-            "in": "query",
-            "required": false,
-            "description": "Rows to skip before the page starts (default 0).",
-            "schema": {
-              "type": "integer",
-              "minimum": 0,
-              "default": 0
-            }
-          },
-          {
-            "$ref": "#/components/parameters/Fields"
-          },
-          {
-            "$ref": "#/components/parameters/Cursor"
           },
           {
             "$ref": "#/components/parameters/MaxAge"
@@ -5921,29 +5727,6 @@
                     "source": {
                       "description": "Where the data was read from."
                     },
-                    "pagination": {
-                      "type": "object",
-                      "properties": {
-                        "total": {
-                          "type": "integer"
-                        },
-                        "limit": {
-                          "type": "integer"
-                        },
-                        "offset": {
-                          "type": "integer"
-                        },
-                        "count": {
-                          "type": "integer"
-                        },
-                        "has_more": {
-                          "type": "boolean"
-                        },
-                        "next_cursor": {
-                          "$ref": "#/components/schemas/NextCursor"
-                        }
-                      }
-                    },
                     "fetched_at": {
                       "$ref": "#/components/schemas/FetchedAt"
                     },
@@ -5971,9 +5754,6 @@
           },
           "403": {
             "$ref": "#/components/responses/AccountSuspended"
-          },
-          "410": {
-            "$ref": "#/components/responses/CursorExpired"
           },
           "429": {
             "$ref": "#/components/responses/RateLimited"
@@ -6930,9 +6710,9 @@
         }
       }
     },
-    "/restaurants-v2": {
+    "/restaurants-filtered": {
       "get": {
-        "operationId": "restaurantsV2",
+        "operationId": "restaurantsFiltered",
         "summary": "Restaurants V2",
         "description": "Restaurants in a location, 30 per page in the site's highest-rated order, optionally filtered by cuisine and price range. Each row has rank, id, name, URL, rating, review count, price range, cuisines, phone, address, coordinates, image, reservations flag and opening hours per day (mon..sun, each a list of {open, close} slots as HH:MM, empty when closed). Also returns the total matching count, whether a next page exists and the cuisines and price ranges the location offers with their counts.\n\nEach successful request uses 5 credits.",
         "x-credits": 5,
@@ -6990,35 +6770,6 @@
                 }
               ]
             }
-          },
-          {
-            "name": "limit",
-            "in": "query",
-            "required": false,
-            "description": "Rows in one page, 1 to 200 (default 50).",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 200,
-              "default": 50
-            }
-          },
-          {
-            "name": "offset",
-            "in": "query",
-            "required": false,
-            "description": "Rows to skip before the page starts (default 0).",
-            "schema": {
-              "type": "integer",
-              "minimum": 0,
-              "default": 0
-            }
-          },
-          {
-            "$ref": "#/components/parameters/Fields"
-          },
-          {
-            "$ref": "#/components/parameters/Cursor"
           },
           {
             "$ref": "#/components/parameters/MaxAge"
@@ -7605,29 +7356,6 @@
                     "source": {
                       "description": "Where the data was read from."
                     },
-                    "pagination": {
-                      "type": "object",
-                      "properties": {
-                        "total": {
-                          "type": "integer"
-                        },
-                        "limit": {
-                          "type": "integer"
-                        },
-                        "offset": {
-                          "type": "integer"
-                        },
-                        "count": {
-                          "type": "integer"
-                        },
-                        "has_more": {
-                          "type": "boolean"
-                        },
-                        "next_cursor": {
-                          "$ref": "#/components/schemas/NextCursor"
-                        }
-                      }
-                    },
                     "fetched_at": {
                       "$ref": "#/components/schemas/FetchedAt"
                     },
@@ -7655,9 +7383,6 @@
           },
           "403": {
             "$ref": "#/components/responses/AccountSuspended"
-          },
-          "410": {
-            "$ref": "#/components/responses/CursorExpired"
           },
           "429": {
             "$ref": "#/components/responses/RateLimited"
@@ -8317,385 +8042,9 @@
         }
       }
     },
-    "/search-v2": {
+    "/search-grouped": {
       "get": {
-        "operationId": "searchV2",
-        "summary": "Search V2",
-        "description": "Resolve a place or venue name to up to 10 TripAdvisor locations of any kind (cities, hotels, attractions, tours, restaurants, ...): id, name, type, parent, coordinates, URL and a thumbnail, optionally ranked toward a lat/lng point.\n\nEach successful request uses 5 credits.",
-        "x-credits": 5,
-        "parameters": [
-          {
-            "name": "q",
-            "in": "query",
-            "required": false,
-            "description": "place or venue name, e.g. a city, landmark or hotel",
-            "schema": {
-              "type": "string",
-              "default": "Galata Tower"
-            },
-            "example": "Galata Tower"
-          },
-          {
-            "name": "lat",
-            "in": "query",
-            "required": false,
-            "description": "optional latitude to rank results near (give together with lng)",
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "number"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            }
-          },
-          {
-            "name": "lng",
-            "in": "query",
-            "required": false,
-            "description": "optional longitude to rank results near (give together with lat)",
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "number"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            }
-          },
-          {
-            "name": "types",
-            "in": "query",
-            "required": false,
-            "description": "optional comma list of kinds to search (geo, accommodation, attraction, attraction_product, eatery, airline, ship, cruise_line); omit for every kind",
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            }
-          },
-          {
-            "name": "limit",
-            "in": "query",
-            "required": false,
-            "description": "Rows in one page, 1 to 200 (default 50).",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 200,
-              "default": 50
-            }
-          },
-          {
-            "name": "offset",
-            "in": "query",
-            "required": false,
-            "description": "Rows to skip before the page starts (default 0).",
-            "schema": {
-              "type": "integer",
-              "minimum": 0,
-              "default": 0
-            }
-          },
-          {
-            "$ref": "#/components/parameters/Fields"
-          },
-          {
-            "$ref": "#/components/parameters/Cursor"
-          },
-          {
-            "$ref": "#/components/parameters/MaxAge"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The data, as JSON.",
-            "headers": {
-              "RateLimit-Limit": {
-                "description": "Requests the key may make in the current window.",
-                "schema": {
-                  "type": "integer"
-                }
-              },
-              "RateLimit-Remaining": {
-                "description": "Requests left in the current window.",
-                "schema": {
-                  "type": "integer"
-                }
-              },
-              "RateLimit-Reset": {
-                "description": "Seconds until the window starts again.",
-                "schema": {
-                  "type": "integer"
-                }
-              },
-              "x-maviapi-unknown-params": {
-                "description": "Query params this endpoint does not take, comma separated; they were ignored. Send `x-maviapi-strict: 1` to get a free `400 unknown_param` instead.",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Age": {
-                "description": "Seconds since the data was read from the site, as the body's `age`.",
-                "schema": {
-                  "type": "integer"
-                }
-              },
-              "x-maviapi-fetched-at": {
-                "description": "When the data was read from the site (ISO 8601, UTC), as the body's `fetched_at`.",
-                "schema": {
-                  "type": "string",
-                  "format": "date-time"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "data": {
-                      "type": "object",
-                      "properties": {
-                        "query": {
-                          "type": [
-                            "string",
-                            "null"
-                          ],
-                          "example": "Galata Tower"
-                        },
-                        "center": {
-                          "type": "null",
-                          "example": null
-                        },
-                        "results": {
-                          "type": [
-                            "array",
-                            "null"
-                          ],
-                          "items": {
-                            "type": "object",
-                            "properties": {
-                              "geo_id": {
-                                "type": [
-                                  "string",
-                                  "null"
-                                ],
-                                "example": "295194"
-                              },
-                              "name": {
-                                "type": [
-                                  "string",
-                                  "null"
-                                ],
-                                "example": "Galata Tower"
-                              },
-                              "type": {
-                                "type": [
-                                  "string",
-                                  "null"
-                                ],
-                                "example": "ATTRACTION"
-                              },
-                              "parent": {
-                                "type": [
-                                  "string",
-                                  "null"
-                                ],
-                                "example": "Istanbul, Türkiye"
-                              },
-                              "coordinates": {
-                                "type": [
-                                  "object",
-                                  "null"
-                                ],
-                                "properties": {
-                                  "latitude": {
-                                    "type": [
-                                      "number",
-                                      "null"
-                                    ],
-                                    "example": 41.02558
-                                  },
-                                  "longitude": {
-                                    "type": [
-                                      "number",
-                                      "null"
-                                    ],
-                                    "example": 28.97412
-                                  }
-                                }
-                              },
-                              "url": {
-                                "type": [
-                                  "string",
-                                  "null"
-                                ],
-                                "example": "https://www.tripadvisor.com/Attraction_Review-g293974-d295194-Reviews-Galata_Tower-Istanbul.html"
-                              },
-                              "thumbnail": {
-                                "type": [
-                                  "object",
-                                  "null"
-                                ],
-                                "properties": {
-                                  "url": {
-                                    "type": [
-                                      "string",
-                                      "null"
-                                    ],
-                                    "example": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/1c/25/a7/16/galata-kulesi.jpg?w=400&h=-1&s=1"
-                                  },
-                                  "url_template": {
-                                    "type": [
-                                      "string",
-                                      "null"
-                                    ],
-                                    "example": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/1c/25/a7/16/galata-kulesi.jpg?w={width}&h={height}&s=1"
-                                  },
-                                  "max_width": {
-                                    "type": [
-                                      "integer",
-                                      "null"
-                                    ],
-                                    "example": 782
-                                  },
-                                  "max_height": {
-                                    "type": [
-                                      "integer",
-                                      "null"
-                                    ],
-                                    "example": 1310
-                                  }
-                                }
-                              }
-                            }
-                          }
-                        },
-                        "pagination": {
-                          "type": [
-                            "object",
-                            "null"
-                          ],
-                          "properties": {
-                            "count": {
-                              "type": [
-                                "integer",
-                                "null"
-                              ],
-                              "example": 10
-                            },
-                            "has_more": {
-                              "type": [
-                                "boolean",
-                                "null"
-                              ],
-                              "example": false
-                            },
-                            "next_cursor": {
-                              "type": "null",
-                              "example": null
-                            }
-                          }
-                        },
-                        "fetched_at": {
-                          "type": [
-                            "string",
-                            "null"
-                          ],
-                          "example": "2026-11-27T17:55:11.836Z"
-                        },
-                        "age": {
-                          "type": [
-                            "integer",
-                            "null"
-                          ],
-                          "example": 0
-                        }
-                      }
-                    },
-                    "cached": {
-                      "type": "boolean",
-                      "description": "Whether this answer was served from the stored copy."
-                    },
-                    "source": {
-                      "description": "Where the data was read from."
-                    },
-                    "pagination": {
-                      "type": "object",
-                      "properties": {
-                        "total": {
-                          "type": "integer"
-                        },
-                        "limit": {
-                          "type": "integer"
-                        },
-                        "offset": {
-                          "type": "integer"
-                        },
-                        "count": {
-                          "type": "integer"
-                        },
-                        "has_more": {
-                          "type": "boolean"
-                        },
-                        "next_cursor": {
-                          "$ref": "#/components/schemas/NextCursor"
-                        }
-                      }
-                    },
-                    "fetched_at": {
-                      "$ref": "#/components/schemas/FetchedAt"
-                    },
-                    "age": {
-                      "$ref": "#/components/schemas/Age"
-                    }
-                  },
-                  "required": [
-                    "data",
-                    "cached",
-                    "source"
-                  ]
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/BadRequest"
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "402": {
-            "$ref": "#/components/responses/CreditLimitReached"
-          },
-          "403": {
-            "$ref": "#/components/responses/AccountSuspended"
-          },
-          "410": {
-            "$ref": "#/components/responses/CursorExpired"
-          },
-          "429": {
-            "$ref": "#/components/responses/RateLimited"
-          },
-          "502": {
-            "$ref": "#/components/responses/UpstreamFailed"
-          }
-        }
-      }
-    },
-    "/search-v3": {
-      "get": {
-        "operationId": "searchV3",
+        "operationId": "searchGrouped",
         "summary": "Search V3",
         "description": "Resolve a place or venue name to every TripAdvisor location the site's search returns for it, up to 20 best matches of each kind, deduplicated and grouped by kind in this order: cities and regions, hotels, attractions, tours, restaurants, airlines, cruise ships, cruise lines. Each has id, name, type, parent, coordinates, URL and a thumbnail; optionally ranked toward a lat/lng point and filtered by kind.\n\nEach successful request uses 5 credits.",
         "x-credits": 5,
@@ -8758,35 +8107,6 @@
                 }
               ]
             }
-          },
-          {
-            "name": "limit",
-            "in": "query",
-            "required": false,
-            "description": "Rows in one page, 1 to 1000 (default 200).",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 1000,
-              "default": 200
-            }
-          },
-          {
-            "name": "offset",
-            "in": "query",
-            "required": false,
-            "description": "Rows to skip before the page starts (default 0).",
-            "schema": {
-              "type": "integer",
-              "minimum": 0,
-              "default": 0
-            }
-          },
-          {
-            "$ref": "#/components/parameters/Fields"
-          },
-          {
-            "$ref": "#/components/parameters/Cursor"
           },
           {
             "$ref": "#/components/parameters/MaxAge"
@@ -9006,29 +8326,6 @@
                     "source": {
                       "description": "Where the data was read from."
                     },
-                    "pagination": {
-                      "type": "object",
-                      "properties": {
-                        "total": {
-                          "type": "integer"
-                        },
-                        "limit": {
-                          "type": "integer"
-                        },
-                        "offset": {
-                          "type": "integer"
-                        },
-                        "count": {
-                          "type": "integer"
-                        },
-                        "has_more": {
-                          "type": "boolean"
-                        },
-                        "next_cursor": {
-                          "$ref": "#/components/schemas/NextCursor"
-                        }
-                      }
-                    },
                     "fetched_at": {
                       "$ref": "#/components/schemas/FetchedAt"
                     },
@@ -9057,8 +8354,326 @@
           "403": {
             "$ref": "#/components/responses/AccountSuspended"
           },
-          "410": {
-            "$ref": "#/components/responses/CursorExpired"
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "502": {
+            "$ref": "#/components/responses/UpstreamFailed"
+          }
+        }
+      }
+    },
+    "/search-places": {
+      "get": {
+        "operationId": "searchPlaces",
+        "summary": "Search V2",
+        "description": "Resolve a place or venue name to up to 10 TripAdvisor locations of any kind (cities, hotels, attractions, tours, restaurants, ...): id, name, type, parent, coordinates, URL and a thumbnail, optionally ranked toward a lat/lng point.\n\nEach successful request uses 5 credits.",
+        "x-credits": 5,
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "place or venue name, e.g. a city, landmark or hotel",
+            "schema": {
+              "type": "string",
+              "default": "Galata Tower"
+            },
+            "example": "Galata Tower"
+          },
+          {
+            "name": "lat",
+            "in": "query",
+            "required": false,
+            "description": "optional latitude to rank results near (give together with lng)",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          {
+            "name": "lng",
+            "in": "query",
+            "required": false,
+            "description": "optional longitude to rank results near (give together with lat)",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          {
+            "name": "types",
+            "in": "query",
+            "required": false,
+            "description": "optional comma list of kinds to search (geo, accommodation, attraction, attraction_product, eatery, airline, ship, cruise_line); omit for every kind",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          {
+            "$ref": "#/components/parameters/MaxAge"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The data, as JSON.",
+            "headers": {
+              "RateLimit-Limit": {
+                "description": "Requests the key may make in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Remaining": {
+                "description": "Requests left in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Reset": {
+                "description": "Seconds until the window starts again.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "x-maviapi-unknown-params": {
+                "description": "Query params this endpoint does not take, comma separated; they were ignored. Send `x-maviapi-strict: 1` to get a free `400 unknown_param` instead.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Age": {
+                "description": "Seconds since the data was read from the site, as the body's `age`.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "x-maviapi-fetched-at": {
+                "description": "When the data was read from the site (ISO 8601, UTC), as the body's `fetched_at`.",
+                "schema": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "query": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "example": "Galata Tower"
+                        },
+                        "center": {
+                          "type": "null",
+                          "example": null
+                        },
+                        "results": {
+                          "type": [
+                            "array",
+                            "null"
+                          ],
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "geo_id": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "295194"
+                              },
+                              "name": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "Galata Tower"
+                              },
+                              "type": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "ATTRACTION"
+                              },
+                              "parent": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "Istanbul, Türkiye"
+                              },
+                              "coordinates": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "properties": {
+                                  "latitude": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ],
+                                    "example": 41.02558
+                                  },
+                                  "longitude": {
+                                    "type": [
+                                      "number",
+                                      "null"
+                                    ],
+                                    "example": 28.97412
+                                  }
+                                }
+                              },
+                              "url": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "https://www.tripadvisor.com/Attraction_Review-g293974-d295194-Reviews-Galata_Tower-Istanbul.html"
+                              },
+                              "thumbnail": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "properties": {
+                                  "url": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ],
+                                    "example": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/1c/25/a7/16/galata-kulesi.jpg?w=400&h=-1&s=1"
+                                  },
+                                  "url_template": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ],
+                                    "example": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/1c/25/a7/16/galata-kulesi.jpg?w={width}&h={height}&s=1"
+                                  },
+                                  "max_width": {
+                                    "type": [
+                                      "integer",
+                                      "null"
+                                    ],
+                                    "example": 782
+                                  },
+                                  "max_height": {
+                                    "type": [
+                                      "integer",
+                                      "null"
+                                    ],
+                                    "example": 1310
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "pagination": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "count": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ],
+                              "example": 10
+                            },
+                            "has_more": {
+                              "type": [
+                                "boolean",
+                                "null"
+                              ],
+                              "example": false
+                            },
+                            "next_cursor": {
+                              "type": "null",
+                              "example": null
+                            }
+                          }
+                        },
+                        "fetched_at": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "example": "2026-11-27T17:55:11.836Z"
+                        },
+                        "age": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "example": 0
+                        }
+                      }
+                    },
+                    "cached": {
+                      "type": "boolean",
+                      "description": "Whether this answer was served from the stored copy."
+                    },
+                    "source": {
+                      "description": "Where the data was read from."
+                    },
+                    "fetched_at": {
+                      "$ref": "#/components/schemas/FetchedAt"
+                    },
+                    "age": {
+                      "$ref": "#/components/schemas/Age"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "cached",
+                    "source"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/CreditLimitReached"
+          },
+          "403": {
+            "$ref": "#/components/responses/AccountSuspended"
           },
           "429": {
             "$ref": "#/components/responses/RateLimited"

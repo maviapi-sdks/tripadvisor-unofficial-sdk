@@ -70,7 +70,7 @@ class TripadvisorClient:
         """
         return self._get("/attractions", {"geo": geo, "page": page, "limit": limit, "offset": offset, undefined: undefined, undefined: undefined, undefined: undefined})
 
-    def attractions_v2(self, *, geo: Optional[str] = None, page: Optional[int] = None, category: Optional[str] = None, limit: Optional[int] = None, offset: Optional[int] = None, undefined: Optional[str] = None, undefined: Optional[str] = None, undefined: Optional[str] = None) -> Dict[str, Any]:
+    def attractions_reviewed(self, *, geo: Optional[str] = None, page: Optional[int] = None, category: Optional[str] = None, undefined: Optional[str] = None) -> Dict[str, Any]:
         """
         Reviewed attractions in a location, in the site's traveler-favorite order,
         optionally limited to one category; each page covers 30 site ranks, and attractions
@@ -91,21 +91,17 @@ class TripadvisorClient:
             Nature & Parks, 56 Fun & Games, 20 Nightlife, 40 Spas & Wellness, 41 Classes &
             Workshops, 48 Zoos & Aquariums, 52 Water & Amusement Parks, 53 Casinos &
             Gambling, 55 Boat Tours & Water Sports
-          limit (integer): Rows in one page, 1 to 200 (default 50)
-          offset (integer): Rows to skip before the page starts (default 0)
-          undefined (string)
-          undefined (string)
           undefined (string)
         """
-        return self._get("/attractions-v2", {"geo": geo, "page": page, "category": category, "limit": limit, "offset": offset, undefined: undefined, undefined: undefined, undefined: undefined})
+        return self._get("/attractions-reviewed", {"geo": geo, "page": page, "category": category, undefined: undefined})
 
     def explore(self, *, q: Optional[str] = None, kind: Optional[str] = None, reviews: Optional[int] = None, page: Optional[int] = None, limit: Optional[int] = None, offset: Optional[int] = None, undefined: Optional[str] = None, undefined: Optional[str] = None, undefined: Optional[str] = None) -> Dict[str, Any]:
         """
         Trip planner in one call: a place name (or geo_id) is resolved to its TripAdvisor
         location, then its attractions, hotels or restaurants are listed 30 per page in the
-        site's order (the rows of /attractions-v2, /hotels or /restaurants-v2 plus type and
-        geo_id), optionally with the newest 15 reviews attached to the top N rows. An
-        ambiguous or unknown name answers 400 with the candidate places.
+        site's order (the rows of /attractions-reviewed, /hotels or /restaurants-filtered
+        plus type and geo_id), optionally with the newest 15 reviews attached to the top N
+        rows. An ambiguous or unknown name answers 400 with the candidate places.
 
         Each successful request uses 5 credits.
 
@@ -208,7 +204,7 @@ class TripadvisorClient:
         """
         return self._get("/hotel-offers-all", {"hotel_id": hotel_id, "checkin": checkin, "checkout": checkout, "adults": adults, "rooms": rooms, "currency": currency, undefined: undefined})
 
-    def hotel_offers_v2(self, *, geo: Optional[str] = None, checkInDate: Optional[str] = None, checkOutDate: Optional[str] = None, adults: Optional[int] = None, rooms: Optional[int] = None, childrenAges: Optional[str] = None, currency: Optional[str] = None, sort: Optional[str] = None, limit: Optional[int] = None, offset: Optional[int] = None, undefined: Optional[str] = None, undefined: Optional[str] = None, undefined: Optional[str] = None) -> Dict[str, Any]:
+    def hotel_offers_every_hotel(self, *, geo: Optional[str] = None, checkInDate: Optional[str] = None, checkOutDate: Optional[str] = None, adults: Optional[int] = None, rooms: Optional[int] = None, childrenAges: Optional[str] = None, currency: Optional[str] = None, sort: Optional[str] = None, undefined: Optional[str] = None) -> Dict[str, Any]:
         """
         Live, dated hotel offers for a location: every hotel the location lists, in the
         chosen order (sponsored placements left out), each with rank, id, name, URL, rating,
@@ -234,13 +230,9 @@ class TripadvisorClient:
           sort (string): POPULARITY (traveler ranked), BEST_VALUE, PRICE_LOW_TO_HIGH or
             DISTANCE (to the city center). One of: POPULARITY, BEST_VALUE,
             PRICE_LOW_TO_HIGH, DISTANCE
-          limit (integer): Rows in one page, 1 to 100 (default 30)
-          offset (integer): Rows to skip before the page starts (default 0)
-          undefined (string)
-          undefined (string)
           undefined (string)
         """
-        return self._get("/hotel-offers-v2", {"geo": geo, "checkInDate": checkInDate, "checkOutDate": checkOutDate, "adults": adults, "rooms": rooms, "childrenAges": childrenAges, "currency": currency, "sort": sort, "limit": limit, "offset": offset, undefined: undefined, undefined: undefined, undefined: undefined})
+        return self._get("/hotel-offers-every-hotel", {"geo": geo, "checkInDate": checkInDate, "checkOutDate": checkOutDate, "adults": adults, "rooms": rooms, "childrenAges": childrenAges, "currency": currency, "sort": sort, undefined: undefined})
 
     def hotels(self, *, geo: Optional[str] = None, page: Optional[int] = None, limit: Optional[int] = None, offset: Optional[int] = None, undefined: Optional[str] = None, undefined: Optional[str] = None, undefined: Optional[str] = None) -> Dict[str, Any]:
         """
@@ -304,7 +296,7 @@ class TripadvisorClient:
         """
         return self._get("/photos", {"id": id, "limit": limit, "offset": offset, undefined: undefined, undefined: undefined, undefined: undefined})
 
-    def photos_v2(self, *, id: Optional[str] = None, limit: Optional[int] = None, offset: Optional[int] = None, undefined: Optional[str] = None, undefined: Optional[str] = None, undefined: Optional[str] = None) -> Dict[str, Any]:
+    def photos_gallery(self, *, id: Optional[str] = None, undefined: Optional[str] = None) -> Dict[str, Any]:
         """
         The photo gallery of one place (hotel, restaurant or attraction), up to 100 photos
         in the site's gallery order, with the place's total photo count: photo id, largest
@@ -316,13 +308,9 @@ class TripadvisorClient:
         Parameters:
           id (string): TripAdvisor place id (the id the list endpoints return, the d<id>
             in a place URL), e.g. 250927
-          limit (integer): Rows in one page, 1 to 100 (default 100)
-          offset (integer): Rows to skip before the page starts (default 0)
-          undefined (string)
-          undefined (string)
           undefined (string)
         """
-        return self._get("/photos-v2", {"id": id, "limit": limit, "offset": offset, undefined: undefined, undefined: undefined, undefined: undefined})
+        return self._get("/photos-gallery", {"id": id, undefined: undefined})
 
     def place(self, *, id: Optional[str] = None, geo: Optional[str] = None, type: Optional[str] = None, undefined: Optional[str] = None) -> Dict[str, Any]:
         """
@@ -368,7 +356,7 @@ class TripadvisorClient:
         """
         return self._get("/places-batch", {"ids": ids, "photos": photos, "limit": limit, "offset": offset, undefined: undefined, undefined: undefined, undefined: undefined})
 
-    def places_batch_v2(self, *, ids: Optional[str] = None, photos: Optional[int] = None, limit: Optional[int] = None, offset: Optional[int] = None, undefined: Optional[str] = None, undefined: Optional[str] = None, undefined: Optional[str] = None) -> Dict[str, Any]:
+    def places_batch_sourced(self, *, ids: Optional[str] = None, photos: Optional[int] = None, undefined: Optional[str] = None) -> Dict[str, Any]:
         """
         Same as /places-batch, plus where each place's coordinates came from:
         coordinates.source is place_page (the place's own page) or city_centre (the centre
@@ -381,13 +369,9 @@ class TripadvisorClient:
           ids (string): comma list of up to 50 TripAdvisor place ids (hotels, restaurants
             or attractions from any list endpoint)
           photos (integer): photos per place, 0 to 20 (0 leaves them out)
-          limit (integer): Rows in one page, 1 to 50 (default 50)
-          offset (integer): Rows to skip before the page starts (default 0)
-          undefined (string)
-          undefined (string)
           undefined (string)
         """
-        return self._get("/places-batch-v2", {"ids": ids, "photos": photos, "limit": limit, "offset": offset, undefined: undefined, undefined: undefined, undefined: undefined})
+        return self._get("/places-batch-sourced", {"ids": ids, "photos": photos, undefined: undefined})
 
     def places_in_area(self, *, north: Optional[float] = None, south: Optional[float] = None, east: Optional[float] = None, west: Optional[float] = None, type: Optional[str] = None, limit: Optional[int] = None, offset: Optional[int] = None, undefined: Optional[str] = None, undefined: Optional[str] = None, undefined: Optional[str] = None) -> Dict[str, Any]:
         """
@@ -439,7 +423,7 @@ class TripadvisorClient:
         """
         return self._get("/restaurants", {"geo": geo, "page": page, "limit": limit, "offset": offset, undefined: undefined, undefined: undefined, undefined: undefined})
 
-    def restaurants_v2(self, *, geo: Optional[str] = None, page: Optional[int] = None, cuisine: Optional[str] = None, price: Optional[str] = None, limit: Optional[int] = None, offset: Optional[int] = None, undefined: Optional[str] = None, undefined: Optional[str] = None, undefined: Optional[str] = None) -> Dict[str, Any]:
+    def restaurants_filtered(self, *, geo: Optional[str] = None, page: Optional[int] = None, cuisine: Optional[str] = None, price: Optional[str] = None, undefined: Optional[str] = None) -> Dict[str, Any]:
         """
         Restaurants in a location, 30 per page in the site's highest-rated order, optionally
         filtered by cuisine and price range. Each row has rank, id, name, URL, rating,
@@ -459,13 +443,9 @@ class TripadvisorClient:
             10663, Italian or 4617); comma-separate several to match any of them
           price (string): optional price range: cheap (Cheap Eats), mid (Mid-range) or
             fine (Fine Dining); comma-separate several, e.g. cheap,mid
-          limit (integer): Rows in one page, 1 to 200 (default 50)
-          offset (integer): Rows to skip before the page starts (default 0)
-          undefined (string)
-          undefined (string)
           undefined (string)
         """
-        return self._get("/restaurants-v2", {"geo": geo, "page": page, "cuisine": cuisine, "price": price, "limit": limit, "offset": offset, undefined: undefined, undefined: undefined, undefined: undefined})
+        return self._get("/restaurants-filtered", {"geo": geo, "page": page, "cuisine": cuisine, "price": price, undefined: undefined})
 
     def reviews(self, *, id: Optional[str] = None, geo: Optional[str] = None, type: Optional[str] = None, page: Optional[int] = None, limit: Optional[int] = None, offset: Optional[int] = None, undefined: Optional[str] = None, undefined: Optional[str] = None, undefined: Optional[str] = None) -> Dict[str, Any]:
         """
@@ -512,30 +492,7 @@ class TripadvisorClient:
         """
         return self._get("/search", {"q": q, "types": types, "limit": limit, "offset": offset, undefined: undefined, undefined: undefined, undefined: undefined})
 
-    def search_v2(self, *, q: Optional[str] = None, lat: Optional[str] = None, lng: Optional[str] = None, types: Optional[str] = None, limit: Optional[int] = None, offset: Optional[int] = None, undefined: Optional[str] = None, undefined: Optional[str] = None, undefined: Optional[str] = None) -> Dict[str, Any]:
-        """
-        Resolve a place or venue name to up to 10 TripAdvisor locations of any kind (cities,
-        hotels, attractions, tours, restaurants, ...): id, name, type, parent, coordinates,
-        URL and a thumbnail, optionally ranked toward a lat/lng point.
-
-        Each successful request uses 5 credits.
-
-        Parameters:
-          q (string): place or venue name, e.g. a city, landmark or hotel
-          lat (string): optional latitude to rank results near (give together with lng)
-          lng (string): optional longitude to rank results near (give together with lat)
-          types (string): optional comma list of kinds to search (geo, accommodation,
-            attraction, attraction_product, eatery, airline, ship, cruise_line); omit for
-            every kind
-          limit (integer): Rows in one page, 1 to 200 (default 50)
-          offset (integer): Rows to skip before the page starts (default 0)
-          undefined (string)
-          undefined (string)
-          undefined (string)
-        """
-        return self._get("/search-v2", {"q": q, "lat": lat, "lng": lng, "types": types, "limit": limit, "offset": offset, undefined: undefined, undefined: undefined, undefined: undefined})
-
-    def search_v3(self, *, q: Optional[str] = None, lat: Optional[str] = None, lng: Optional[str] = None, types: Optional[str] = None, limit: Optional[int] = None, offset: Optional[int] = None, undefined: Optional[str] = None, undefined: Optional[str] = None, undefined: Optional[str] = None) -> Dict[str, Any]:
+    def search_grouped(self, *, q: Optional[str] = None, lat: Optional[str] = None, lng: Optional[str] = None, types: Optional[str] = None, undefined: Optional[str] = None) -> Dict[str, Any]:
         """
         Resolve a place or venue name to every TripAdvisor location the site's search
         returns for it, up to 20 best matches of each kind, deduplicated and grouped by kind
@@ -552,13 +509,28 @@ class TripadvisorClient:
           types (string): optional comma list of kinds to keep: geo, accommodation,
             attraction, attraction_product, eatery, airline, ship, cruise_line (e.g. geo for
             cities and countries only); the filter keeps the ranking of the unfiltered list
-          limit (integer): Rows in one page, 1 to 1000 (default 200)
-          offset (integer): Rows to skip before the page starts (default 0)
-          undefined (string)
-          undefined (string)
           undefined (string)
         """
-        return self._get("/search-v3", {"q": q, "lat": lat, "lng": lng, "types": types, "limit": limit, "offset": offset, undefined: undefined, undefined: undefined, undefined: undefined})
+        return self._get("/search-grouped", {"q": q, "lat": lat, "lng": lng, "types": types, undefined: undefined})
+
+    def search_places(self, *, q: Optional[str] = None, lat: Optional[str] = None, lng: Optional[str] = None, types: Optional[str] = None, undefined: Optional[str] = None) -> Dict[str, Any]:
+        """
+        Resolve a place or venue name to up to 10 TripAdvisor locations of any kind (cities,
+        hotels, attractions, tours, restaurants, ...): id, name, type, parent, coordinates,
+        URL and a thumbnail, optionally ranked toward a lat/lng point.
+
+        Each successful request uses 5 credits.
+
+        Parameters:
+          q (string): place or venue name, e.g. a city, landmark or hotel
+          lat (string): optional latitude to rank results near (give together with lng)
+          lng (string): optional longitude to rank results near (give together with lat)
+          types (string): optional comma list of kinds to search (geo, accommodation,
+            attraction, attraction_product, eatery, airline, ship, cruise_line); omit for
+            every kind
+          undefined (string)
+        """
+        return self._get("/search-places", {"q": q, "lat": lat, "lng": lng, "types": types, undefined: undefined})
 
     def _get(self, path: str, params: Dict[str, Any]) -> Dict[str, Any]:
         query = {}
