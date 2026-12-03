@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Tripadvisor API",
-    "version": "2026-12-01",
+    "version": "2026-12-02",
     "description": "Trip-planning data from Tripadvisor: geo search plus attractions, restaurants and hotels by location (geo_id), with ratings, reviews, price and coordinates. Resolve a place name with /search, then list with /attractions, /restaurants, /hotels.\n\nEvery request needs an API key in the `Authorization: Bearer <key>` header. Create one at https://maviapi.com/dashboard/keys. A successful request uses one credit, unless its operation says more (`x-credits`). That price covers 200 rows (or the operation's `x-credits-rows`); a request that returns more pays it again for each further page of that many rows. The `x-maviapi-credits` response header says what a request cost. A query param an operation does not take is ignored and named in the `x-maviapi-unknown-params` response header; send the `x-maviapi-strict: 1` request header to have such a request refused with a free `400 unknown_param` instead.\n\nEndpoint reference with live examples: https://maviapi.com/apis/tripadvisor",
     "termsOfService": "https://maviapi.com/terms"
   },
@@ -25,7 +25,7 @@
       "get": {
         "operationId": "attractions",
         "summary": "Attractions",
-        "description": "Top attractions / things to do in a location, in the site's traveler-favorite order, 30 per page: rank, id, name, URL, rating, review count, category, price teaser, description, coordinates and image, plus the location's geo_id.\n\nEach successful request uses 5 credits.",
+        "description": "Top attractions in a location in traveler-favorite order, 30 per page.\n\nPage N holds ranks 30*(N-1)+1 to 30*N. The location's geo_id is returned too.\n\nEach successful request uses 5 credits.",
         "x-credits": 5,
         "parameters": [
           {
@@ -377,7 +377,7 @@
       "get": {
         "operationId": "attractionsReviewed",
         "summary": "Attractions V2",
-        "description": "Reviewed attractions in a location, in the site's traveler-favorite order, optionally limited to one category; each page covers 30 site ranks, and attractions that have no reviews yet are left out (so a page can hold fewer than 30). Each row has rank, id, name, URL, rating, review count, type string, price teaser, description, coordinates, image, top-level categories, type tags (id/name) and neighborhood. Also returns the total count, whether a next page exists and the categories the location offers with their counts.\n\nEach successful request uses 5 credits.",
+        "description": "Reviewed attractions in a location in traveler-favorite order, 30 site ranks per page, optionally limited to one category.\n\nAttractions with no reviews yet are left out, so a page can hold fewer than 30. Also returns the total count, whether a next page exists and the categories the location offers with their counts.\n\nEach successful request uses 5 credits.",
         "x-credits": 5,
         "parameters": [
           {
@@ -792,7 +792,7 @@
       "get": {
         "operationId": "explore",
         "summary": "Explore",
-        "description": "Trip planner in one call: a place name (or geo_id) is resolved to its TripAdvisor location, then its attractions, hotels or restaurants are listed 30 per page in the site's order (the rows of /attractions-reviewed, /hotels or /restaurants-filtered plus type and geo_id), optionally with the newest 15 reviews attached to the top N rows. An ambiguous or unknown name answers 400 with the candidate places.\n\nEach successful request uses 5 credits.",
+        "description": "Trip planner in one call: a place name or geo_id resolved to its location, then its attractions, hotels or restaurants listed 30 per page.\n\nRows are those of /attractions-reviewed, /hotels or /restaurants-filtered plus type and geo_id. Can attach the newest 15 reviews to the top N rows. An ambiguous or unknown name answers 400 with the candidate places.\n\nEach successful request uses 5 credits.",
         "x-credits": 5,
         "parameters": [
           {
@@ -1298,7 +1298,7 @@
       "get": {
         "operationId": "geo",
         "summary": "Geo",
-        "description": "One TripAdvisor geo location (city, municipality, district, province, region, country, continent) with its full chain of parent locations, nearest first, as the site's own hierarchy has it (the breadcrumb of its Tourism page, e.g. Muratpasa > Antalya > Antalya Province > Turkish Mediterranean Coast > Türkiye > Europe). Each record: geo_id, name, type (the site's place type: CITY, MUNICIPALITY, PROVINCE, REGION, COUNTRY, CONTINENT ...), coordinates {latitude, longitude} (null where the site gives none), url, parent_geo_id, ancestors[] (each with geo_id, name, type, coordinates, url; from the nearest parent up to the continent, \"World\" left out) and ancestors_complete (false if the chain could not be followed all the way up). With `ids`, returns {\"results\": [...]}, one record per id in the order given; an id that fails comes back as {\"geo_id\", \"error\"}.\n\nEach successful request uses 5 credits.",
+        "description": "One TripAdvisor geo location (city, district, region, country, continent) with its chain of parent locations, nearest first.\n\nancestors run from the nearest parent up to the continent, with \"World\" left out; ancestors_complete is false if the chain could not be followed all the way up. coordinates are null where the site gives none. With `ids`, returns {\"results\": [...]}, one record per id in the order given; an id that fails comes back as {\"geo_id\", \"error\"}.\n\nEach successful request uses 5 credits.",
         "x-credits": 5,
         "parameters": [
           {
@@ -1597,7 +1597,7 @@
       "get": {
         "operationId": "hotelOffers",
         "summary": "Hotel Offers",
-        "description": "Live hotel price offers for a location and stay, the first 30 hotels in the site's traveler-ranked order: id, name, URL, rating, review count, lowest partner offer and the featured partner's offer (nightly, in USD, as the site shows them), award, image and neighborhood.\n\nEach successful request uses 5 credits.",
+        "description": "Live hotel price offers for a location and stay dates: the first 30 hotels in traveler-ranked order.\n\nPrices are nightly, in USD, as the site shows them: the lowest partner offer and the featured partner's offer.\n\nEach successful request uses 5 credits.",
         "x-credits": 5,
         "parameters": [
           {
@@ -1974,7 +1974,7 @@
       "get": {
         "operationId": "hotelOffersAll",
         "summary": "Hotel Offers All",
-        "description": "Every booking-site offer Tripadvisor lists for one hotel and stay (the hotel page's full \"View all deals\" list), cheapest first. Returns the hotel's id, name, latitude, longitude and URL, the stay, whether partners had finished answering, the partners with no availability, and offers[]: partner (booking site name, e.g. Booking.com, Agoda.com, Hotels.com, or \"Official Site\"), partner_code, price_total (whole stay incl. taxes and fees the site knows), price_nightly (price_total / nights), currency, taxes_included, free_cancellation (true when the partner shows it, else null), free_cancellation_text, no_prepayment, is_lowest, is_official_site, is_member_rate, rooms_remaining, url (the link that opens this hotel on the partner's site for these dates and guests) and url_type (\"tripadvisor_clickout\": Tripadvisor's redirect link to the partner's property page; the partner's own URL is not handed out without a browser click). Partners shown can vary with the visitor's country.\n\nEach successful request uses 5 credits.",
+        "description": "Every booking-site offer Tripadvisor lists for one hotel and stay (the full \"View all deals\" list), cheapest first.\n\nAlso returns the hotel, the stay, whether partners had finished answering and the partners with no availability. free_cancellation is true when the partner shows it, else null. url is Tripadvisor's redirect link to the partner's property page for these dates and guests (url_type tripadvisor_clickout); the partner's own URL is not handed out. Partners shown can vary with the visitor's country.\n\nEach successful request uses 5 credits.",
         "x-credits": 5,
         "parameters": [
           {
@@ -2409,7 +2409,7 @@
       "get": {
         "operationId": "hotelOffersEveryHotel",
         "summary": "Hotel Offers V2",
-        "description": "Live, dated hotel offers for a location: every hotel the location lists, in the chosen order (sponsored placements left out), each with rank, id, name, URL, rating, review count, lowest partner offer and featured partner offer (nightly price incl. mandatory fees, formatted in the requested currency; null when no partner has availability), award, image and neighborhood. Also returns the site's hotel count for the location and whether partner offers had finished loading.\n\nEach successful request uses 5 credits.",
+        "description": "Live hotel offers for a location and stay dates: every hotel the location lists, in the chosen order, priced in the requested currency.\n\nSponsored placements are left out. Offer prices are nightly including mandatory fees, and null when no partner has availability. Also returns the site's hotel count for the location and whether partner offers had finished loading.\n\nEach successful request uses 5 credits.",
         "x-credits": 5,
         "parameters": [
           {
@@ -2823,7 +2823,7 @@
       "get": {
         "operationId": "hotels",
         "summary": "Hotels",
-        "description": "Hotels and other lodging in a location, 30 per page in the site's traveler-ranked order (sponsored placements left out): rank, id, name, URL, rating, review count, typical undated USD nightly price band, category ranking, accommodation type, phone, address, coordinates, neighborhood, highlighted amenities, award and image. Also returns the total number of hotels the location holds.\n\nEach successful request uses 5 credits.",
+        "description": "Hotels and other lodging in a location, 30 per page in traveler-ranked order.\n\nSponsored placements are left out. The price is a typical undated USD nightly price band. Also returns the total number of hotels the location holds.\n\nEach successful request uses 5 credits.",
         "x-credits": 5,
         "parameters": [
           {
@@ -3325,7 +3325,7 @@
       "get": {
         "operationId": "hotelsAll",
         "summary": "Hotels All",
-        "description": "Up to the first 1000 hotels of a location in one call, in the site's traveler-ranked order (sponsored placements left out), with the same fields as /hotels, plus the location's total hotel count (which may exceed what is returned).\n\nEach successful request uses 5 credits.",
+        "description": "Up to the first 1000 hotels of a location in one call, in traveler-ranked order.\n\nSame rows as /hotels, sponsored placements left out. The location's total hotel count is returned too and may exceed the rows returned.\n\nEach successful request uses 5 credits.",
         "x-credits": 5,
         "parameters": [
           {
@@ -3813,7 +3813,7 @@
       "get": {
         "operationId": "photos",
         "summary": "Photos",
-        "description": "The first 100 photos of one place (hotel, restaurant or attraction) in the site's gallery order, with the place's total photo count: photo id, largest rendition URL and size, caption, author, author profile, who supplied it (TRAVELER, OWNER, MANAGEMENT, ...) and upload time.\n\nEach successful request uses 5 credits.",
+        "description": "The first 100 photos of one place (hotel, restaurant or attraction) in gallery order.\n\nAlso returns the place's total photo count. Each photo says who supplied it (TRAVELER, OWNER, MANAGEMENT, ...).\n\nEach successful request uses 5 credits.",
         "x-credits": 5,
         "parameters": [
           {
@@ -4119,7 +4119,7 @@
       "get": {
         "operationId": "photosGallery",
         "summary": "Photos V2",
-        "description": "The photo gallery of one place (hotel, restaurant or attraction), up to 100 photos in the site's gallery order, with the place's total photo count: photo id, largest rendition URL and size, caption, author, author profile, who supplied it (TRAVELER, OWNER, MANAGEMENT, ...) and upload time.\n\nEach successful request uses 5 credits.",
+        "description": "The photo gallery of one place (hotel, restaurant or attraction), up to 100 photos in gallery order.\n\nAlso returns the place's total photo count. Each photo says who supplied it (TRAVELER, OWNER, MANAGEMENT, ...).\n\nEach successful request uses 5 credits.",
         "x-credits": 5,
         "parameters": [
           {
@@ -4370,7 +4370,7 @@
       "get": {
         "operationId": "place",
         "summary": "Place",
-        "description": "Full detail for one place (hotel, restaurant or attraction): name, rating, review count, ranking in its city, price level, description, photo count, phone, address, coordinates, image, URL, plus amenities (hotels), cuisines (restaurants), opening hours and category. Works for any place id.\n\nEach successful request uses 5 credits.",
+        "description": "Full detail for one place (hotel, restaurant or attraction), for any place id.\n\nAmenities are given for hotels and cuisines for restaurants.\n\nEach successful request uses 5 credits.",
         "x-credits": 5,
         "parameters": [
           {
@@ -4721,7 +4721,7 @@
       "get": {
         "operationId": "placesBatch",
         "summary": "Places Batch",
-        "description": "Full detail for up to 50 places in one call, one record per id in the order given: type, name, geo_id, rating, review count, ranking, price level, description, photo count, phone, website, address, coordinates, image, URL, categories, cuisines, opening hours, category and the first photos. An id that fails gives {id, error:{code, message}} instead (codes: invalid_id, not_found, not_a_place, upstream_error).\n\nEach successful request uses 5 credits.",
+        "description": "Full detail for up to 50 places in one call, one record per id in the order given.\n\nAn id that fails gives {id, error:{code, message}} instead of a record (codes: invalid_id, not_found, not_a_place, upstream_error).\n\nEach successful request uses 5 credits.",
         "x-credits": 5,
         "parameters": [
           {
@@ -5265,7 +5265,7 @@
       "get": {
         "operationId": "placesBatchSourced",
         "summary": "Places Batch V2",
-        "description": "Same as /places-batch, plus where each place's coordinates came from: coordinates.source is place_page (the place's own page) or city_centre (the centre of its city, for tours and places the site never pinned), and coordinates.precise is true only for place_page.\n\nEach successful request uses 5 credits.",
+        "description": "Full detail for up to 50 places in one call, like /places-batch, with where each place's coordinates came from.\n\ncoordinates.source is place_page (the place's own page) or city_centre (the centre of its city, for tours and places the site never pinned). coordinates.precise is true only for place_page.\n\nEach successful request uses 5 credits.",
         "x-credits": 5,
         "parameters": [
           {
@@ -5768,7 +5768,7 @@
       "get": {
         "operationId": "placesInArea",
         "summary": "Places In Area",
-        "description": "Places inside a map box, in the site's order (up to 750 attractions or restaurants, up to 100 hotels): attractions, restaurants or hotels, each with id, name, geo_id, URL, coordinates, rating, review count, categories and award; restaurants and hotels also carry ranking, price level, phone, address and a thumbnail, restaurants their website and opening hours. Also returns how many places the box holds and whether the site capped that count (750 for attractions and restaurants: zoom in for the rest).\n\nEach successful request uses 5 credits.",
+        "description": "Attractions, restaurants or hotels inside a map box, in the site's order.\n\nReturns up to 750 attractions or restaurants and up to 100 hotels. Also returns how many places the box holds and whether the site capped that count (750 for attractions and restaurants): zoom in for the rest.\n\nEach successful request uses 5 credits.",
         "x-credits": 5,
         "parameters": [
           {
@@ -6269,7 +6269,7 @@
       "get": {
         "operationId": "restaurants",
         "summary": "Restaurants",
-        "description": "Restaurants in a location, 30 per page in the site's highest-rated order: rank, id, name, URL, rating, review count, price range, cuisines, phone, address, coordinates, image and whether it takes reservations. Also returns the total number of restaurants the location lists.\n\nEach successful request uses 5 credits.",
+        "description": "Restaurants in a location, 30 per page in highest-rated order.\n\nAlso returns the total number of restaurants the location lists.\n\nEach successful request uses 5 credits.",
         "x-credits": 5,
         "parameters": [
           {
@@ -6714,7 +6714,7 @@
       "get": {
         "operationId": "restaurantsFiltered",
         "summary": "Restaurants V2",
-        "description": "Restaurants in a location, 30 per page in the site's highest-rated order, optionally filtered by cuisine and price range. Each row has rank, id, name, URL, rating, review count, price range, cuisines, phone, address, coordinates, image, reservations flag and opening hours per day (mon..sun, each a list of {open, close} slots as HH:MM, empty when closed). Also returns the total matching count, whether a next page exists and the cuisines and price ranges the location offers with their counts.\n\nEach successful request uses 5 credits.",
+        "description": "Restaurants in a location, 30 per page in highest-rated order, optionally filtered by cuisine and price range.\n\nOpening hours come per day (mon..sun) as lists of {open, close} slots in HH:MM, empty when closed. Also returns the total matching count, whether a next page exists and the cuisines and price ranges the location offers with their counts.\n\nEach successful request uses 5 credits.",
         "x-credits": 5,
         "parameters": [
           {
@@ -7397,7 +7397,7 @@
       "get": {
         "operationId": "reviews",
         "summary": "Reviews",
-        "description": "Traveler reviews of one place (hotel, restaurant or attraction), newest first, 15 per page: id, rating, title, text, published date, stay/visit date (the site gives the month; given as its last day), trip type, reviewer name, helpful votes and the owner's response.\n\nEach successful request uses 5 credits.",
+        "description": "Traveler reviews of one place (hotel, restaurant or attraction), newest first, 15 per page.\n\nThe stay or visit date is given as the last day of the month the site shows.\n\nEach successful request uses 5 credits.",
         "x-credits": 5,
         "parameters": [
           {
@@ -8046,7 +8046,7 @@
       "get": {
         "operationId": "searchGrouped",
         "summary": "Search V3",
-        "description": "Resolve a place or venue name to every TripAdvisor location the site's search returns for it, up to 20 best matches of each kind, deduplicated and grouped by kind in this order: cities and regions, hotels, attractions, tours, restaurants, airlines, cruise ships, cruise lines. Each has id, name, type, parent, coordinates, URL and a thumbnail; optionally ranked toward a lat/lng point and filtered by kind.\n\nEach successful request uses 5 credits.",
+        "description": "Resolve a place or venue name to TripAdvisor locations, up to 20 best matches of each kind, grouped by kind.\n\nKinds come in this order: cities and regions, hotels, attractions, tours, restaurants, airlines, cruise ships, cruise lines. Results are deduplicated, can be ranked toward a lat/lng point and filtered by kind.\n\nEach successful request uses 5 credits.",
         "x-credits": 5,
         "parameters": [
           {
@@ -8367,7 +8367,7 @@
       "get": {
         "operationId": "searchPlaces",
         "summary": "Search V2",
-        "description": "Resolve a place or venue name to up to 10 TripAdvisor locations of any kind (cities, hotels, attractions, tours, restaurants, ...): id, name, type, parent, coordinates, URL and a thumbnail, optionally ranked toward a lat/lng point.\n\nEach successful request uses 5 credits.",
+        "description": "Resolve a place or venue name to up to 10 TripAdvisor locations of any kind (cities, hotels, attractions, tours, restaurants), optionally ranked toward a lat/lng point.\n\nEach successful request uses 5 credits.",
         "x-credits": 5,
         "parameters": [
           {
