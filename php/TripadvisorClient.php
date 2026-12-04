@@ -51,15 +51,23 @@ class TripadvisorClient
      *     30*N)
      *   $limit (integer): Rows in one page, 1 to 200 (default 50)
      *   $offset (integer): Rows to skip before the page starts (default 0)
-     *   $undefined (string)
-     *   $undefined (string)
-     *   $undefined (string)
+     *   $fields (string): Row fields to keep in a list answer, comma separated (at most
+     *     50). A dot reaches into an object, or into each object of an array (venue.city).
+     *     A name no row has is a 400 that lists the fields a row has
+     *   $cursor (string): pagination.next_cursor of the previous page, sent with the
+     *     same other params: the next page of the same stored copy of the list, so a walk
+     *     never skips or repeats a row when the cache refreshes or the site reorders. A
+     *     cursor for other params is 400 invalid_cursor; a copy that is gone is 410
+     *     cursor_expired (start again without cursor)
+     *   $max_age (integer): Serve a stored answer only when it was read at most this
+     *     many seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true.
+     *     Any other value is 400 invalid_max_age
      *
      * @return array<string, mixed>
      */
-    public function attractions(?string $geo = null, ?int $page = null, ?int $limit = null, ?int $offset = null, ?string $undefined = null, ?string $undefined = null, ?string $undefined = null): array
+    public function attractions(?string $geo = null, ?int $page = null, ?int $limit = null, ?int $offset = null, ?string $fields = null, ?string $cursor = null, ?int $max_age = null): array
     {
-        return $this->get('/attractions', ['geo' => $geo, 'page' => $page, 'limit' => $limit, 'offset' => $offset, undefined => $undefined, undefined => $undefined, undefined => $undefined]);
+        return $this->get('/attractions', ['geo' => $geo, 'page' => $page, 'limit' => $limit, 'offset' => $offset, 'fields' => $fields, 'cursor' => $cursor, 'max_age' => $max_age]);
     }
 
     /**
@@ -81,13 +89,15 @@ class TripadvisorClient
      *     Nature & Parks, 56 Fun & Games, 20 Nightlife, 40 Spas & Wellness, 41 Classes &
      *     Workshops, 48 Zoos & Aquariums, 52 Water & Amusement Parks, 53 Casinos &
      *     Gambling, 55 Boat Tours & Water Sports
-     *   $undefined (string)
+     *   $max_age (integer): Serve a stored answer only when it was read at most this
+     *     many seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true.
+     *     Any other value is 400 invalid_max_age
      *
      * @return array<string, mixed>
      */
-    public function attractionsReviewed(?string $geo = null, ?int $page = null, ?string $category = null, ?string $undefined = null): array
+    public function attractionsReviewed(?string $geo = null, ?int $page = null, ?string $category = null, ?int $max_age = null): array
     {
-        return $this->get('/attractions-reviewed', ['geo' => $geo, 'page' => $page, 'category' => $category, undefined => $undefined]);
+        return $this->get('/attractions-reviewed', ['geo' => $geo, 'page' => $page, 'category' => $category, 'max_age' => $max_age]);
     }
 
     /**
@@ -112,15 +122,23 @@ class TripadvisorClient
      *     to 333 for restaurants, 1000 otherwise
      *   $limit (integer): Rows in one page, 1 to 200 (default 50)
      *   $offset (integer): Rows to skip before the page starts (default 0)
-     *   $undefined (string)
-     *   $undefined (string)
-     *   $undefined (string)
+     *   $fields (string): Row fields to keep in a list answer, comma separated (at most
+     *     50). A dot reaches into an object, or into each object of an array (venue.city).
+     *     A name no row has is a 400 that lists the fields a row has
+     *   $cursor (string): pagination.next_cursor of the previous page, sent with the
+     *     same other params: the next page of the same stored copy of the list, so a walk
+     *     never skips or repeats a row when the cache refreshes or the site reorders. A
+     *     cursor for other params is 400 invalid_cursor; a copy that is gone is 410
+     *     cursor_expired (start again without cursor)
+     *   $max_age (integer): Serve a stored answer only when it was read at most this
+     *     many seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true.
+     *     Any other value is 400 invalid_max_age
      *
      * @return array<string, mixed>
      */
-    public function explore(?string $q = null, ?string $kind = null, ?int $reviews = null, ?int $page = null, ?int $limit = null, ?int $offset = null, ?string $undefined = null, ?string $undefined = null, ?string $undefined = null): array
+    public function explore(?string $q = null, ?string $kind = null, ?int $reviews = null, ?int $page = null, ?int $limit = null, ?int $offset = null, ?string $fields = null, ?string $cursor = null, ?int $max_age = null): array
     {
-        return $this->get('/explore', ['q' => $q, 'kind' => $kind, 'reviews' => $reviews, 'page' => $page, 'limit' => $limit, 'offset' => $offset, undefined => $undefined, undefined => $undefined, undefined => $undefined]);
+        return $this->get('/explore', ['q' => $q, 'kind' => $kind, 'reviews' => $reviews, 'page' => $page, 'limit' => $limit, 'offset' => $offset, 'fields' => $fields, 'cursor' => $cursor, 'max_age' => $max_age]);
     }
 
     /**
@@ -140,13 +158,15 @@ class TripadvisorClient
      *     297962 (Antalya), 293969 (Türkiye)
      *   $ids (string): comma-separated list of up to 20 geo_ids; when given, overrides
      *     `geo` and returns one record per id
-     *   $undefined (string)
+     *   $max_age (integer): Serve a stored answer only when it was read at most this
+     *     many seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true.
+     *     Any other value is 400 invalid_max_age
      *
      * @return array<string, mixed>
      */
-    public function geo(?string $geo = null, ?string $ids = null, ?string $undefined = null): array
+    public function geo(?string $geo = null, ?string $ids = null, ?int $max_age = null): array
     {
-        return $this->get('/geo', ['geo' => $geo, 'ids' => $ids, undefined => $undefined]);
+        return $this->get('/geo', ['geo' => $geo, 'ids' => $ids, 'max_age' => $max_age]);
     }
 
     /**
@@ -168,15 +188,23 @@ class TripadvisorClient
      *   $childrenAges (string): comma-separated children ages, e.g. 4,9
      *   $limit (integer): Rows in one page, 1 to 200 (default 50)
      *   $offset (integer): Rows to skip before the page starts (default 0)
-     *   $undefined (string)
-     *   $undefined (string)
-     *   $undefined (string)
+     *   $fields (string): Row fields to keep in a list answer, comma separated (at most
+     *     50). A dot reaches into an object, or into each object of an array (venue.city).
+     *     A name no row has is a 400 that lists the fields a row has
+     *   $cursor (string): pagination.next_cursor of the previous page, sent with the
+     *     same other params: the next page of the same stored copy of the list, so a walk
+     *     never skips or repeats a row when the cache refreshes or the site reorders. A
+     *     cursor for other params is 400 invalid_cursor; a copy that is gone is 410
+     *     cursor_expired (start again without cursor)
+     *   $max_age (integer): Serve a stored answer only when it was read at most this
+     *     many seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true.
+     *     Any other value is 400 invalid_max_age
      *
      * @return array<string, mixed>
      */
-    public function hotelOffers(?string $geo = null, ?string $checkInDate = null, ?string $checkOutDate = null, ?int $adults = null, ?int $rooms = null, ?string $childrenAges = null, ?int $limit = null, ?int $offset = null, ?string $undefined = null, ?string $undefined = null, ?string $undefined = null): array
+    public function hotelOffers(?string $geo = null, ?string $checkInDate = null, ?string $checkOutDate = null, ?int $adults = null, ?int $rooms = null, ?string $childrenAges = null, ?int $limit = null, ?int $offset = null, ?string $fields = null, ?string $cursor = null, ?int $max_age = null): array
     {
-        return $this->get('/hotel-offers', ['geo' => $geo, 'checkInDate' => $checkInDate, 'checkOutDate' => $checkOutDate, 'adults' => $adults, 'rooms' => $rooms, 'childrenAges' => $childrenAges, 'limit' => $limit, 'offset' => $offset, undefined => $undefined, undefined => $undefined, undefined => $undefined]);
+        return $this->get('/hotel-offers', ['geo' => $geo, 'checkInDate' => $checkInDate, 'checkOutDate' => $checkOutDate, 'adults' => $adults, 'rooms' => $rooms, 'childrenAges' => $childrenAges, 'limit' => $limit, 'offset' => $offset, 'fields' => $fields, 'cursor' => $cursor, 'max_age' => $max_age]);
     }
 
     /**
@@ -201,13 +229,15 @@ class TripadvisorClient
      *   $adults (integer): number of adults (1-16)
      *   $rooms (integer): number of rooms (1-8)
      *   $currency (string): ISO 4217 currency code for the prices, e.g. USD, EUR, GBP
-     *   $undefined (string)
+     *   $max_age (integer): Serve a stored answer only when it was read at most this
+     *     many seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true.
+     *     Any other value is 400 invalid_max_age
      *
      * @return array<string, mixed>
      */
-    public function hotelOffersAll(?string $hotel_id = null, ?string $checkin = null, ?string $checkout = null, ?int $adults = null, ?int $rooms = null, ?string $currency = null, ?string $undefined = null): array
+    public function hotelOffersAll(?string $hotel_id = null, ?string $checkin = null, ?string $checkout = null, ?int $adults = null, ?int $rooms = null, ?string $currency = null, ?int $max_age = null): array
     {
-        return $this->get('/hotel-offers-all', ['hotel_id' => $hotel_id, 'checkin' => $checkin, 'checkout' => $checkout, 'adults' => $adults, 'rooms' => $rooms, 'currency' => $currency, undefined => $undefined]);
+        return $this->get('/hotel-offers-all', ['hotel_id' => $hotel_id, 'checkin' => $checkin, 'checkout' => $checkout, 'adults' => $adults, 'rooms' => $rooms, 'currency' => $currency, 'max_age' => $max_age]);
     }
 
     /**
@@ -235,13 +265,15 @@ class TripadvisorClient
      *   $sort (string): POPULARITY (traveler ranked), BEST_VALUE, PRICE_LOW_TO_HIGH or
      *     DISTANCE (to the city center). One of: POPULARITY, BEST_VALUE,
      *     PRICE_LOW_TO_HIGH, DISTANCE
-     *   $undefined (string)
+     *   $max_age (integer): Serve a stored answer only when it was read at most this
+     *     many seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true.
+     *     Any other value is 400 invalid_max_age
      *
      * @return array<string, mixed>
      */
-    public function hotelOffersEveryHotel(?string $geo = null, ?string $checkInDate = null, ?string $checkOutDate = null, ?int $adults = null, ?int $rooms = null, ?string $childrenAges = null, ?string $currency = null, ?string $sort = null, ?string $undefined = null): array
+    public function hotelOffersEveryHotel(?string $geo = null, ?string $checkInDate = null, ?string $checkOutDate = null, ?int $adults = null, ?int $rooms = null, ?string $childrenAges = null, ?string $currency = null, ?string $sort = null, ?int $max_age = null): array
     {
-        return $this->get('/hotel-offers-every-hotel', ['geo' => $geo, 'checkInDate' => $checkInDate, 'checkOutDate' => $checkOutDate, 'adults' => $adults, 'rooms' => $rooms, 'childrenAges' => $childrenAges, 'currency' => $currency, 'sort' => $sort, undefined => $undefined]);
+        return $this->get('/hotel-offers-every-hotel', ['geo' => $geo, 'checkInDate' => $checkInDate, 'checkOutDate' => $checkOutDate, 'adults' => $adults, 'rooms' => $rooms, 'childrenAges' => $childrenAges, 'currency' => $currency, 'sort' => $sort, 'max_age' => $max_age]);
     }
 
     /**
@@ -259,15 +291,23 @@ class TripadvisorClient
      *     30*N)
      *   $limit (integer): Rows in one page, 1 to 200 (default 50)
      *   $offset (integer): Rows to skip before the page starts (default 0)
-     *   $undefined (string)
-     *   $undefined (string)
-     *   $undefined (string)
+     *   $fields (string): Row fields to keep in a list answer, comma separated (at most
+     *     50). A dot reaches into an object, or into each object of an array (venue.city).
+     *     A name no row has is a 400 that lists the fields a row has
+     *   $cursor (string): pagination.next_cursor of the previous page, sent with the
+     *     same other params: the next page of the same stored copy of the list, so a walk
+     *     never skips or repeats a row when the cache refreshes or the site reorders. A
+     *     cursor for other params is 400 invalid_cursor; a copy that is gone is 410
+     *     cursor_expired (start again without cursor)
+     *   $max_age (integer): Serve a stored answer only when it was read at most this
+     *     many seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true.
+     *     Any other value is 400 invalid_max_age
      *
      * @return array<string, mixed>
      */
-    public function hotels(?string $geo = null, ?int $page = null, ?int $limit = null, ?int $offset = null, ?string $undefined = null, ?string $undefined = null, ?string $undefined = null): array
+    public function hotels(?string $geo = null, ?int $page = null, ?int $limit = null, ?int $offset = null, ?string $fields = null, ?string $cursor = null, ?int $max_age = null): array
     {
-        return $this->get('/hotels', ['geo' => $geo, 'page' => $page, 'limit' => $limit, 'offset' => $offset, undefined => $undefined, undefined => $undefined, undefined => $undefined]);
+        return $this->get('/hotels', ['geo' => $geo, 'page' => $page, 'limit' => $limit, 'offset' => $offset, 'fields' => $fields, 'cursor' => $cursor, 'max_age' => $max_age]);
     }
 
     /**
@@ -283,15 +323,23 @@ class TripadvisorClient
      *     e.g. 187147 for Paris
      *   $limit (integer): Rows in one page, 1 to 1000 (default 100)
      *   $offset (integer): Rows to skip before the page starts (default 0)
-     *   $undefined (string)
-     *   $undefined (string)
-     *   $undefined (string)
+     *   $fields (string): Row fields to keep in a list answer, comma separated (at most
+     *     50). A dot reaches into an object, or into each object of an array (venue.city).
+     *     A name no row has is a 400 that lists the fields a row has
+     *   $cursor (string): pagination.next_cursor of the previous page, sent with the
+     *     same other params: the next page of the same stored copy of the list, so a walk
+     *     never skips or repeats a row when the cache refreshes or the site reorders. A
+     *     cursor for other params is 400 invalid_cursor; a copy that is gone is 410
+     *     cursor_expired (start again without cursor)
+     *   $max_age (integer): Serve a stored answer only when it was read at most this
+     *     many seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true.
+     *     Any other value is 400 invalid_max_age
      *
      * @return array<string, mixed>
      */
-    public function hotelsAll(?string $geo = null, ?int $limit = null, ?int $offset = null, ?string $undefined = null, ?string $undefined = null, ?string $undefined = null): array
+    public function hotelsAll(?string $geo = null, ?int $limit = null, ?int $offset = null, ?string $fields = null, ?string $cursor = null, ?int $max_age = null): array
     {
-        return $this->get('/hotels-all', ['geo' => $geo, 'limit' => $limit, 'offset' => $offset, undefined => $undefined, undefined => $undefined, undefined => $undefined]);
+        return $this->get('/hotels-all', ['geo' => $geo, 'limit' => $limit, 'offset' => $offset, 'fields' => $fields, 'cursor' => $cursor, 'max_age' => $max_age]);
     }
 
     /**
@@ -308,15 +356,23 @@ class TripadvisorClient
      *     in a place URL), e.g. 294555
      *   $limit (integer): Rows in one page, 1 to 30 (default 10)
      *   $offset (integer): Rows to skip before the page starts (default 0)
-     *   $undefined (string)
-     *   $undefined (string)
-     *   $undefined (string)
+     *   $fields (string): Row fields to keep in a list answer, comma separated (at most
+     *     50). A dot reaches into an object, or into each object of an array (venue.city).
+     *     A name no row has is a 400 that lists the fields a row has
+     *   $cursor (string): pagination.next_cursor of the previous page, sent with the
+     *     same other params: the next page of the same stored copy of the list, so a walk
+     *     never skips or repeats a row when the cache refreshes or the site reorders. A
+     *     cursor for other params is 400 invalid_cursor; a copy that is gone is 410
+     *     cursor_expired (start again without cursor)
+     *   $max_age (integer): Serve a stored answer only when it was read at most this
+     *     many seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true.
+     *     Any other value is 400 invalid_max_age
      *
      * @return array<string, mixed>
      */
-    public function photos(?string $id = null, ?int $limit = null, ?int $offset = null, ?string $undefined = null, ?string $undefined = null, ?string $undefined = null): array
+    public function photos(?string $id = null, ?int $limit = null, ?int $offset = null, ?string $fields = null, ?string $cursor = null, ?int $max_age = null): array
     {
-        return $this->get('/photos', ['id' => $id, 'limit' => $limit, 'offset' => $offset, undefined => $undefined, undefined => $undefined, undefined => $undefined]);
+        return $this->get('/photos', ['id' => $id, 'limit' => $limit, 'offset' => $offset, 'fields' => $fields, 'cursor' => $cursor, 'max_age' => $max_age]);
     }
 
     /**
@@ -331,13 +387,15 @@ class TripadvisorClient
      * Parameters:
      *   $id (string): TripAdvisor place id (the id the list endpoints return, the d<id>
      *     in a place URL), e.g. 250927
-     *   $undefined (string)
+     *   $max_age (integer): Serve a stored answer only when it was read at most this
+     *     many seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true.
+     *     Any other value is 400 invalid_max_age
      *
      * @return array<string, mixed>
      */
-    public function photosGallery(?string $id = null, ?string $undefined = null): array
+    public function photosGallery(?string $id = null, ?int $max_age = null): array
     {
-        return $this->get('/photos-gallery', ['id' => $id, undefined => $undefined]);
+        return $this->get('/photos-gallery', ['id' => $id, 'max_age' => $max_age]);
     }
 
     /**
@@ -355,13 +413,15 @@ class TripadvisorClient
      *     not say
      *   $type (string): hotel, restaurant or attraction; the place's real type wins when
      *     they differ. One of: hotel, restaurant, attraction
-     *   $undefined (string)
+     *   $max_age (integer): Serve a stored answer only when it was read at most this
+     *     many seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true.
+     *     Any other value is 400 invalid_max_age
      *
      * @return array<string, mixed>
      */
-    public function place(?string $id = null, ?string $geo = null, ?string $type = null, ?string $undefined = null): array
+    public function place(?string $id = null, ?string $geo = null, ?string $type = null, ?int $max_age = null): array
     {
-        return $this->get('/place', ['id' => $id, 'geo' => $geo, 'type' => $type, undefined => $undefined]);
+        return $this->get('/place', ['id' => $id, 'geo' => $geo, 'type' => $type, 'max_age' => $max_age]);
     }
 
     /**
@@ -378,15 +438,23 @@ class TripadvisorClient
      *   $photos (integer): photos per place, 0 to 20 (0 leaves them out)
      *   $limit (integer): Rows in one page, 1 to 50 (default 50)
      *   $offset (integer): Rows to skip before the page starts (default 0)
-     *   $undefined (string)
-     *   $undefined (string)
-     *   $undefined (string)
+     *   $fields (string): Row fields to keep in a list answer, comma separated (at most
+     *     50). A dot reaches into an object, or into each object of an array (venue.city).
+     *     A name no row has is a 400 that lists the fields a row has
+     *   $cursor (string): pagination.next_cursor of the previous page, sent with the
+     *     same other params: the next page of the same stored copy of the list, so a walk
+     *     never skips or repeats a row when the cache refreshes or the site reorders. A
+     *     cursor for other params is 400 invalid_cursor; a copy that is gone is 410
+     *     cursor_expired (start again without cursor)
+     *   $max_age (integer): Serve a stored answer only when it was read at most this
+     *     many seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true.
+     *     Any other value is 400 invalid_max_age
      *
      * @return array<string, mixed>
      */
-    public function placesBatch(?string $ids = null, ?int $photos = null, ?int $limit = null, ?int $offset = null, ?string $undefined = null, ?string $undefined = null, ?string $undefined = null): array
+    public function placesBatch(?string $ids = null, ?int $photos = null, ?int $limit = null, ?int $offset = null, ?string $fields = null, ?string $cursor = null, ?int $max_age = null): array
     {
-        return $this->get('/places-batch', ['ids' => $ids, 'photos' => $photos, 'limit' => $limit, 'offset' => $offset, undefined => $undefined, undefined => $undefined, undefined => $undefined]);
+        return $this->get('/places-batch', ['ids' => $ids, 'photos' => $photos, 'limit' => $limit, 'offset' => $offset, 'fields' => $fields, 'cursor' => $cursor, 'max_age' => $max_age]);
     }
 
     /**
@@ -403,13 +471,15 @@ class TripadvisorClient
      *   $ids (string): comma list of up to 50 TripAdvisor place ids (hotels, restaurants
      *     or attractions from any list endpoint)
      *   $photos (integer): photos per place, 0 to 20 (0 leaves them out)
-     *   $undefined (string)
+     *   $max_age (integer): Serve a stored answer only when it was read at most this
+     *     many seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true.
+     *     Any other value is 400 invalid_max_age
      *
      * @return array<string, mixed>
      */
-    public function placesBatchSourced(?string $ids = null, ?int $photos = null, ?string $undefined = null): array
+    public function placesBatchSourced(?string $ids = null, ?int $photos = null, ?int $max_age = null): array
     {
-        return $this->get('/places-batch-sourced', ['ids' => $ids, 'photos' => $photos, undefined => $undefined]);
+        return $this->get('/places-batch-sourced', ['ids' => $ids, 'photos' => $photos, 'max_age' => $max_age]);
     }
 
     /**
@@ -432,15 +502,23 @@ class TripadvisorClient
      *     restaurants, hotels
      *   $limit (integer): Rows in one page, 1 to 100 (default 50)
      *   $offset (integer): Rows to skip before the page starts (default 0)
-     *   $undefined (string)
-     *   $undefined (string)
-     *   $undefined (string)
+     *   $fields (string): Row fields to keep in a list answer, comma separated (at most
+     *     50). A dot reaches into an object, or into each object of an array (venue.city).
+     *     A name no row has is a 400 that lists the fields a row has
+     *   $cursor (string): pagination.next_cursor of the previous page, sent with the
+     *     same other params: the next page of the same stored copy of the list, so a walk
+     *     never skips or repeats a row when the cache refreshes or the site reorders. A
+     *     cursor for other params is 400 invalid_cursor; a copy that is gone is 410
+     *     cursor_expired (start again without cursor)
+     *   $max_age (integer): Serve a stored answer only when it was read at most this
+     *     many seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true.
+     *     Any other value is 400 invalid_max_age
      *
      * @return array<string, mixed>
      */
-    public function placesInArea(?float $north = null, ?float $south = null, ?float $east = null, ?float $west = null, ?string $type = null, ?int $limit = null, ?int $offset = null, ?string $undefined = null, ?string $undefined = null, ?string $undefined = null): array
+    public function placesInArea(?float $north = null, ?float $south = null, ?float $east = null, ?float $west = null, ?string $type = null, ?int $limit = null, ?int $offset = null, ?string $fields = null, ?string $cursor = null, ?int $max_age = null): array
     {
-        return $this->get('/places-in-area', ['north' => $north, 'south' => $south, 'east' => $east, 'west' => $west, 'type' => $type, 'limit' => $limit, 'offset' => $offset, undefined => $undefined, undefined => $undefined, undefined => $undefined]);
+        return $this->get('/places-in-area', ['north' => $north, 'south' => $south, 'east' => $east, 'west' => $west, 'type' => $type, 'limit' => $limit, 'offset' => $offset, 'fields' => $fields, 'cursor' => $cursor, 'max_age' => $max_age]);
     }
 
     /**
@@ -457,15 +535,23 @@ class TripadvisorClient
      *     30*N)
      *   $limit (integer): Rows in one page, 1 to 200 (default 50)
      *   $offset (integer): Rows to skip before the page starts (default 0)
-     *   $undefined (string)
-     *   $undefined (string)
-     *   $undefined (string)
+     *   $fields (string): Row fields to keep in a list answer, comma separated (at most
+     *     50). A dot reaches into an object, or into each object of an array (venue.city).
+     *     A name no row has is a 400 that lists the fields a row has
+     *   $cursor (string): pagination.next_cursor of the previous page, sent with the
+     *     same other params: the next page of the same stored copy of the list, so a walk
+     *     never skips or repeats a row when the cache refreshes or the site reorders. A
+     *     cursor for other params is 400 invalid_cursor; a copy that is gone is 410
+     *     cursor_expired (start again without cursor)
+     *   $max_age (integer): Serve a stored answer only when it was read at most this
+     *     many seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true.
+     *     Any other value is 400 invalid_max_age
      *
      * @return array<string, mixed>
      */
-    public function restaurants(?string $geo = null, ?int $page = null, ?int $limit = null, ?int $offset = null, ?string $undefined = null, ?string $undefined = null, ?string $undefined = null): array
+    public function restaurants(?string $geo = null, ?int $page = null, ?int $limit = null, ?int $offset = null, ?string $fields = null, ?string $cursor = null, ?int $max_age = null): array
     {
-        return $this->get('/restaurants', ['geo' => $geo, 'page' => $page, 'limit' => $limit, 'offset' => $offset, undefined => $undefined, undefined => $undefined, undefined => $undefined]);
+        return $this->get('/restaurants', ['geo' => $geo, 'page' => $page, 'limit' => $limit, 'offset' => $offset, 'fields' => $fields, 'cursor' => $cursor, 'max_age' => $max_age]);
     }
 
     /**
@@ -486,13 +572,15 @@ class TripadvisorClient
      *     or 10663, Italian or 4617); comma-separate several to match any of them
      *   $price (string): optional price range: cheap (Cheap Eats), mid (Mid-range) or
      *     fine (Fine Dining); comma-separate several, e.g. cheap,mid
-     *   $undefined (string)
+     *   $max_age (integer): Serve a stored answer only when it was read at most this
+     *     many seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true.
+     *     Any other value is 400 invalid_max_age
      *
      * @return array<string, mixed>
      */
-    public function restaurantsFiltered(?string $geo = null, ?int $page = null, ?string $cuisine = null, ?string $price = null, ?string $undefined = null): array
+    public function restaurantsFiltered(?string $geo = null, ?int $page = null, ?string $cuisine = null, ?string $price = null, ?int $max_age = null): array
     {
-        return $this->get('/restaurants-filtered', ['geo' => $geo, 'page' => $page, 'cuisine' => $cuisine, 'price' => $price, undefined => $undefined]);
+        return $this->get('/restaurants-filtered', ['geo' => $geo, 'page' => $page, 'cuisine' => $cuisine, 'price' => $price, 'max_age' => $max_age]);
     }
 
     /**
@@ -513,15 +601,23 @@ class TripadvisorClient
      *   $page (integer): 1-based page of 15 reviews
      *   $limit (integer): Rows in one page, 1 to 200 (default 50)
      *   $offset (integer): Rows to skip before the page starts (default 0)
-     *   $undefined (string)
-     *   $undefined (string)
-     *   $undefined (string)
+     *   $fields (string): Row fields to keep in a list answer, comma separated (at most
+     *     50). A dot reaches into an object, or into each object of an array (venue.city).
+     *     A name no row has is a 400 that lists the fields a row has
+     *   $cursor (string): pagination.next_cursor of the previous page, sent with the
+     *     same other params: the next page of the same stored copy of the list, so a walk
+     *     never skips or repeats a row when the cache refreshes or the site reorders. A
+     *     cursor for other params is 400 invalid_cursor; a copy that is gone is 410
+     *     cursor_expired (start again without cursor)
+     *   $max_age (integer): Serve a stored answer only when it was read at most this
+     *     many seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true.
+     *     Any other value is 400 invalid_max_age
      *
      * @return array<string, mixed>
      */
-    public function reviews(?string $id = null, ?string $geo = null, ?string $type = null, ?int $page = null, ?int $limit = null, ?int $offset = null, ?string $undefined = null, ?string $undefined = null, ?string $undefined = null): array
+    public function reviews(?string $id = null, ?string $geo = null, ?string $type = null, ?int $page = null, ?int $limit = null, ?int $offset = null, ?string $fields = null, ?string $cursor = null, ?int $max_age = null): array
     {
-        return $this->get('/reviews', ['id' => $id, 'geo' => $geo, 'type' => $type, 'page' => $page, 'limit' => $limit, 'offset' => $offset, undefined => $undefined, undefined => $undefined, undefined => $undefined]);
+        return $this->get('/reviews', ['id' => $id, 'geo' => $geo, 'type' => $type, 'page' => $page, 'limit' => $limit, 'offset' => $offset, 'fields' => $fields, 'cursor' => $cursor, 'max_age' => $max_age]);
     }
 
     /**
@@ -537,15 +633,23 @@ class TripadvisorClient
      *     cruise_line); omit for cities, regions and countries
      *   $limit (integer): Rows in one page, 1 to 200 (default 50)
      *   $offset (integer): Rows to skip before the page starts (default 0)
-     *   $undefined (string)
-     *   $undefined (string)
-     *   $undefined (string)
+     *   $fields (string): Row fields to keep in a list answer, comma separated (at most
+     *     50). A dot reaches into an object, or into each object of an array (venue.city).
+     *     A name no row has is a 400 that lists the fields a row has
+     *   $cursor (string): pagination.next_cursor of the previous page, sent with the
+     *     same other params: the next page of the same stored copy of the list, so a walk
+     *     never skips or repeats a row when the cache refreshes or the site reorders. A
+     *     cursor for other params is 400 invalid_cursor; a copy that is gone is 410
+     *     cursor_expired (start again without cursor)
+     *   $max_age (integer): Serve a stored answer only when it was read at most this
+     *     many seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true.
+     *     Any other value is 400 invalid_max_age
      *
      * @return array<string, mixed>
      */
-    public function search(?string $q = null, ?string $types = null, ?int $limit = null, ?int $offset = null, ?string $undefined = null, ?string $undefined = null, ?string $undefined = null): array
+    public function search(?string $q = null, ?string $types = null, ?int $limit = null, ?int $offset = null, ?string $fields = null, ?string $cursor = null, ?int $max_age = null): array
     {
-        return $this->get('/search', ['q' => $q, 'types' => $types, 'limit' => $limit, 'offset' => $offset, undefined => $undefined, undefined => $undefined, undefined => $undefined]);
+        return $this->get('/search', ['q' => $q, 'types' => $types, 'limit' => $limit, 'offset' => $offset, 'fields' => $fields, 'cursor' => $cursor, 'max_age' => $max_age]);
     }
 
     /**
@@ -565,13 +669,15 @@ class TripadvisorClient
      *   $types (string): optional comma list of kinds to keep: geo, accommodation,
      *     attraction, attraction_product, eatery, airline, ship, cruise_line (e.g. geo for
      *     cities and countries only); the filter keeps the ranking of the unfiltered list
-     *   $undefined (string)
+     *   $max_age (integer): Serve a stored answer only when it was read at most this
+     *     many seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true.
+     *     Any other value is 400 invalid_max_age
      *
      * @return array<string, mixed>
      */
-    public function searchGrouped(?string $q = null, ?string $lat = null, ?string $lng = null, ?string $types = null, ?string $undefined = null): array
+    public function searchGrouped(?string $q = null, ?string $lat = null, ?string $lng = null, ?string $types = null, ?int $max_age = null): array
     {
-        return $this->get('/search-grouped', ['q' => $q, 'lat' => $lat, 'lng' => $lng, 'types' => $types, undefined => $undefined]);
+        return $this->get('/search-grouped', ['q' => $q, 'lat' => $lat, 'lng' => $lng, 'types' => $types, 'max_age' => $max_age]);
     }
 
     /**
@@ -587,13 +693,15 @@ class TripadvisorClient
      *   $types (string): optional comma list of kinds to search (geo, accommodation,
      *     attraction, attraction_product, eatery, airline, ship, cruise_line); omit for
      *     every kind
-     *   $undefined (string)
+     *   $max_age (integer): Serve a stored answer only when it was read at most this
+     *     many seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true.
+     *     Any other value is 400 invalid_max_age
      *
      * @return array<string, mixed>
      */
-    public function searchPlaces(?string $q = null, ?string $lat = null, ?string $lng = null, ?string $types = null, ?string $undefined = null): array
+    public function searchPlaces(?string $q = null, ?string $lat = null, ?string $lng = null, ?string $types = null, ?int $max_age = null): array
     {
-        return $this->get('/search-places', ['q' => $q, 'lat' => $lat, 'lng' => $lng, 'types' => $types, undefined => $undefined]);
+        return $this->get('/search-places', ['q' => $q, 'lat' => $lat, 'lng' => $lng, 'types' => $types, 'max_age' => $max_age]);
     }
 
     /**

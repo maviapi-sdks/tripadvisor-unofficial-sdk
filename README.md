@@ -214,9 +214,9 @@ Parameters:
 - `page` (integer, optional): 1-based page of 30 results (page N holds ranks 30*(N-1)+1 to 30*N). Example: `1`.
 - `limit` (integer, optional): Rows in one page, 1 to 200 (default 50).
 - `offset` (integer, optional): Rows to skip before the page starts (default 0).
-- `undefined` (string, optional)
-- `undefined` (string, optional)
-- `undefined` (string, optional)
+- `fields` (string, optional): Row fields to keep in a list answer, comma separated (at most 50). A dot reaches into an object, or into each object of an array (venue.city). A name no row has is a 400 that lists the fields a row has.
+- `cursor` (string, optional): pagination.next_cursor of the previous page, sent with the same other params: the next page of the same stored copy of the list, so a walk never skips or repeats a row when the cache refreshes or the site reorders. A cursor for other params is 400 invalid_cursor; a copy that is gone is 410 cursor_expired (start again without cursor).
+- `max_age` (integer, optional): Serve a stored answer only when it was read at most this many seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any other value is 400 invalid_max_age.
 
 <details>
 <summary>Example response</summary>
@@ -286,7 +286,7 @@ Parameters:
 - `geo` (string, optional): TripAdvisor geo_id of the city, region or country (from /search), e.g. 293974 for Istanbul. Example: `293974`.
 - `page` (integer, optional): 1-based page of 30 site ranks (page N covers ranks 30*(N-1)+1 to 30*N). Example: `1`.
 - `category` (string, optional): optional category id: 47 Sights & Landmarks, 49 Museums, 57 Nature & Parks, 56 Fun & Games, 20 Nightlife, 40 Spas & Wellness, 41 Classes & Workshops, 48 Zoos & Aquariums, 52 Water & Amusement Parks, 53 Casinos & Gambling, 55 Boat Tours & Water Sports.
-- `undefined` (string, optional)
+- `max_age` (integer, optional): Serve a stored answer only when it was read at most this many seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any other value is 400 invalid_max_age.
 
 <details>
 <summary>Example response</summary>
@@ -371,9 +371,9 @@ Parameters:
 - `page` (integer, optional): 1-based page of 30 (page N holds ranks 30*(N-1)+1 to 30*N); up to 333 for restaurants, 1000 otherwise. Example: `1`.
 - `limit` (integer, optional): Rows in one page, 1 to 200 (default 50).
 - `offset` (integer, optional): Rows to skip before the page starts (default 0).
-- `undefined` (string, optional)
-- `undefined` (string, optional)
-- `undefined` (string, optional)
+- `fields` (string, optional): Row fields to keep in a list answer, comma separated (at most 50). A dot reaches into an object, or into each object of an array (venue.city). A name no row has is a 400 that lists the fields a row has.
+- `cursor` (string, optional): pagination.next_cursor of the previous page, sent with the same other params: the next page of the same stored copy of the list, so a walk never skips or repeats a row when the cache refreshes or the site reorders. A cursor for other params is 400 invalid_cursor; a copy that is gone is 410 cursor_expired (start again without cursor).
+- `max_age` (integer, optional): Serve a stored answer only when it was read at most this many seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any other value is 400 invalid_max_age.
 
 <details>
 <summary>Example response</summary>
@@ -465,7 +465,7 @@ Parameters:
 
 - `geo` (string, optional): TripAdvisor geo_id of the location, e.g. 15300585 (Muratpasa), 297962 (Antalya), 293969 (Türkiye). Example: `15300585`.
 - `ids` (string, optional): comma-separated list of up to 20 geo_ids; when given, overrides `geo` and returns one record per id.
-- `undefined` (string, optional)
+- `max_age` (integer, optional): Serve a stored answer only when it was read at most this many seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any other value is 400 invalid_max_age.
 
 <details>
 <summary>Example response</summary>
@@ -532,9 +532,9 @@ Parameters:
 - `childrenAges` (string, optional): comma-separated children ages, e.g. 4,9.
 - `limit` (integer, optional): Rows in one page, 1 to 200 (default 50).
 - `offset` (integer, optional): Rows to skip before the page starts (default 0).
-- `undefined` (string, optional)
-- `undefined` (string, optional)
-- `undefined` (string, optional)
+- `fields` (string, optional): Row fields to keep in a list answer, comma separated (at most 50). A dot reaches into an object, or into each object of an array (venue.city). A name no row has is a 400 that lists the fields a row has.
+- `cursor` (string, optional): pagination.next_cursor of the previous page, sent with the same other params: the next page of the same stored copy of the list, so a walk never skips or repeats a row when the cache refreshes or the site reorders. A cursor for other params is 400 invalid_cursor; a copy that is gone is 410 cursor_expired (start again without cursor).
+- `max_age` (integer, optional): Serve a stored answer only when it was read at most this many seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any other value is 400 invalid_max_age.
 
 <details>
 <summary>Example response</summary>
@@ -603,7 +603,7 @@ Parameters:
 - `adults` (integer, optional): number of adults (1-16). Example: `2`.
 - `rooms` (integer, optional): number of rooms (1-8). Example: `1`.
 - `currency` (string, optional): ISO 4217 currency code for the prices, e.g. USD, EUR, GBP. Example: `USD`.
-- `undefined` (string, optional)
+- `max_age` (integer, optional): Serve a stored answer only when it was read at most this many seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any other value is 400 invalid_max_age.
 
 <details>
 <summary>Example response</summary>
@@ -684,7 +684,7 @@ Parameters:
 - `childrenAges` (string, optional): comma-separated children ages 0-17, e.g. 4,9.
 - `currency` (string, optional): ISO 4217 currency code for the prices, e.g. USD, EUR, GBP, TRY. Example: `USD`.
 - `sort` (string, optional): POPULARITY (traveler ranked), BEST_VALUE, PRICE_LOW_TO_HIGH or DISTANCE (to the city center). One of: `POPULARITY`, `BEST_VALUE`, `PRICE_LOW_TO_HIGH`, `DISTANCE`. Example: `POPULARITY`.
-- `undefined` (string, optional)
+- `max_age` (integer, optional): Serve a stored answer only when it was read at most this many seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any other value is 400 invalid_max_age.
 
 <details>
 <summary>Example response</summary>
@@ -750,9 +750,9 @@ Parameters:
 - `page` (integer, optional): 1-based page of 30 results (page N holds ranks 30*(N-1)+1 to 30*N). Example: `1`.
 - `limit` (integer, optional): Rows in one page, 1 to 200 (default 50).
 - `offset` (integer, optional): Rows to skip before the page starts (default 0).
-- `undefined` (string, optional)
-- `undefined` (string, optional)
-- `undefined` (string, optional)
+- `fields` (string, optional): Row fields to keep in a list answer, comma separated (at most 50). A dot reaches into an object, or into each object of an array (venue.city). A name no row has is a 400 that lists the fields a row has.
+- `cursor` (string, optional): pagination.next_cursor of the previous page, sent with the same other params: the next page of the same stored copy of the list, so a walk never skips or repeats a row when the cache refreshes or the site reorders. A cursor for other params is 400 invalid_cursor; a copy that is gone is 410 cursor_expired (start again without cursor).
+- `max_age` (integer, optional): Serve a stored answer only when it was read at most this many seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any other value is 400 invalid_max_age.
 
 <details>
 <summary>Example response</summary>
@@ -850,9 +850,9 @@ Parameters:
 - `geo` (string, optional): TripAdvisor geo_id of the city, region or country (from /search), e.g. 187147 for Paris. Example: `187147`.
 - `limit` (integer, optional): Rows in one page, 1 to 1000 (default 100).
 - `offset` (integer, optional): Rows to skip before the page starts (default 0).
-- `undefined` (string, optional)
-- `undefined` (string, optional)
-- `undefined` (string, optional)
+- `fields` (string, optional): Row fields to keep in a list answer, comma separated (at most 50). A dot reaches into an object, or into each object of an array (venue.city). A name no row has is a 400 that lists the fields a row has.
+- `cursor` (string, optional): pagination.next_cursor of the previous page, sent with the same other params: the next page of the same stored copy of the list, so a walk never skips or repeats a row when the cache refreshes or the site reorders. A cursor for other params is 400 invalid_cursor; a copy that is gone is 410 cursor_expired (start again without cursor).
+- `max_age` (integer, optional): Serve a stored answer only when it was read at most this many seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any other value is 400 invalid_max_age.
 
 <details>
 <summary>Example response</summary>
@@ -950,9 +950,9 @@ Parameters:
 - `id` (string, optional): TripAdvisor place id (the id the list endpoints return, the d<id> in a place URL), e.g. 294555. Example: `294555`.
 - `limit` (integer, optional): Rows in one page, 1 to 30 (default 10).
 - `offset` (integer, optional): Rows to skip before the page starts (default 0).
-- `undefined` (string, optional)
-- `undefined` (string, optional)
-- `undefined` (string, optional)
+- `fields` (string, optional): Row fields to keep in a list answer, comma separated (at most 50). A dot reaches into an object, or into each object of an array (venue.city). A name no row has is a 400 that lists the fields a row has.
+- `cursor` (string, optional): pagination.next_cursor of the previous page, sent with the same other params: the next page of the same stored copy of the list, so a walk never skips or repeats a row when the cache refreshes or the site reorders. A cursor for other params is 400 invalid_cursor; a copy that is gone is 410 cursor_expired (start again without cursor).
+- `max_age` (integer, optional): Serve a stored answer only when it was read at most this many seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any other value is 400 invalid_max_age.
 
 <details>
 <summary>Example response</summary>
@@ -1015,7 +1015,7 @@ Methods: `photos_gallery` (Python, Ruby) · `photosGallery` (JavaScript/TypeScri
 Parameters:
 
 - `id` (string, optional): TripAdvisor place id (the id the list endpoints return, the d<id> in a place URL), e.g. 250927. Example: `250927`.
-- `undefined` (string, optional)
+- `max_age` (integer, optional): Serve a stored answer only when it was read at most this many seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any other value is 400 invalid_max_age.
 
 <details>
 <summary>Example response</summary>
@@ -1072,7 +1072,7 @@ Parameters:
 - `id` (string, optional): TripAdvisor place id (the id field of a list row, the d<id> in a place URL), e.g. 250927. Example: `250927`.
 - `geo` (string, optional): geo_id of the city the place belongs to (the geo_id of a list row), e.g. 187147; used to locate the place's list row when its own page does not say. Example: `187147`.
 - `type` (string, optional): hotel, restaurant or attraction; the place's real type wins when they differ. One of: `hotel`, `restaurant`, `attraction`. Example: `hotel`.
-- `undefined` (string, optional)
+- `max_age` (integer, optional): Serve a stored answer only when it was read at most this many seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any other value is 400 invalid_max_age.
 
 <details>
 <summary>Example response</summary>
@@ -1140,9 +1140,9 @@ Parameters:
 - `photos` (integer, optional): photos per place, 0 to 20 (0 leaves them out). Example: `5`.
 - `limit` (integer, optional): Rows in one page, 1 to 50 (default 50).
 - `offset` (integer, optional): Rows to skip before the page starts (default 0).
-- `undefined` (string, optional)
-- `undefined` (string, optional)
-- `undefined` (string, optional)
+- `fields` (string, optional): Row fields to keep in a list answer, comma separated (at most 50). A dot reaches into an object, or into each object of an array (venue.city). A name no row has is a 400 that lists the fields a row has.
+- `cursor` (string, optional): pagination.next_cursor of the previous page, sent with the same other params: the next page of the same stored copy of the list, so a walk never skips or repeats a row when the cache refreshes or the site reorders. A cursor for other params is 400 invalid_cursor; a copy that is gone is 410 cursor_expired (start again without cursor).
+- `max_age` (integer, optional): Serve a stored answer only when it was read at most this many seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any other value is 400 invalid_max_age.
 
 <details>
 <summary>Example response</summary>
@@ -1247,7 +1247,7 @@ Parameters:
 
 - `ids` (string, optional): comma list of up to 50 TripAdvisor place ids (hotels, restaurants or attractions from any list endpoint). Example: `188757,250927,11447589`.
 - `photos` (integer, optional): photos per place, 0 to 20 (0 leaves them out). Example: `5`.
-- `undefined` (string, optional)
+- `max_age` (integer, optional): Serve a stored answer only when it was read at most this many seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any other value is 400 invalid_max_age.
 
 <details>
 <summary>Example response</summary>
@@ -1351,9 +1351,9 @@ Parameters:
 - `type` (string, optional): attractions, restaurants or hotels. One of: `attractions`, `restaurants`, `hotels`. Example: `attractions`.
 - `limit` (integer, optional): Rows in one page, 1 to 100 (default 50).
 - `offset` (integer, optional): Rows to skip before the page starts (default 0).
-- `undefined` (string, optional)
-- `undefined` (string, optional)
-- `undefined` (string, optional)
+- `fields` (string, optional): Row fields to keep in a list answer, comma separated (at most 50). A dot reaches into an object, or into each object of an array (venue.city). A name no row has is a 400 that lists the fields a row has.
+- `cursor` (string, optional): pagination.next_cursor of the previous page, sent with the same other params: the next page of the same stored copy of the list, so a walk never skips or repeats a row when the cache refreshes or the site reorders. A cursor for other params is 400 invalid_cursor; a copy that is gone is 410 cursor_expired (start again without cursor).
+- `max_age` (integer, optional): Serve a stored answer only when it was read at most this many seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any other value is 400 invalid_max_age.
 
 <details>
 <summary>Example response</summary>
@@ -1450,9 +1450,9 @@ Parameters:
 - `page` (integer, optional): 1-based page of 30 results (page N holds ranks 30*(N-1)+1 to 30*N). Example: `1`.
 - `limit` (integer, optional): Rows in one page, 1 to 200 (default 50).
 - `offset` (integer, optional): Rows to skip before the page starts (default 0).
-- `undefined` (string, optional)
-- `undefined` (string, optional)
-- `undefined` (string, optional)
+- `fields` (string, optional): Row fields to keep in a list answer, comma separated (at most 50). A dot reaches into an object, or into each object of an array (venue.city). A name no row has is a 400 that lists the fields a row has.
+- `cursor` (string, optional): pagination.next_cursor of the previous page, sent with the same other params: the next page of the same stored copy of the list, so a walk never skips or repeats a row when the cache refreshes or the site reorders. A cursor for other params is 400 invalid_cursor; a copy that is gone is 410 cursor_expired (start again without cursor).
+- `max_age` (integer, optional): Serve a stored answer only when it was read at most this many seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any other value is 400 invalid_max_age.
 
 <details>
 <summary>Example response</summary>
@@ -1542,7 +1542,7 @@ Parameters:
 - `page` (integer, optional): 1-based page of 30 (page N returns ranks 30*(N-1)+1 to 30*N). Example: `1`.
 - `cuisine` (string, optional): optional cuisine name or id (e.g. Seafood or 10643, Turkish or 10663, Italian or 4617); comma-separate several to match any of them.
 - `price` (string, optional): optional price range: cheap (Cheap Eats), mid (Mid-range) or fine (Fine Dining); comma-separate several, e.g. cheap,mid.
-- `undefined` (string, optional)
+- `max_age` (integer, optional): Serve a stored answer only when it was read at most this many seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any other value is 400 invalid_max_age.
 
 <details>
 <summary>Example response</summary>
@@ -1690,9 +1690,9 @@ Parameters:
 - `page` (integer, optional): 1-based page of 15 reviews. Example: `1`.
 - `limit` (integer, optional): Rows in one page, 1 to 200 (default 50).
 - `offset` (integer, optional): Rows to skip before the page starts (default 0).
-- `undefined` (string, optional)
-- `undefined` (string, optional)
-- `undefined` (string, optional)
+- `fields` (string, optional): Row fields to keep in a list answer, comma separated (at most 50). A dot reaches into an object, or into each object of an array (venue.city). A name no row has is a 400 that lists the fields a row has.
+- `cursor` (string, optional): pagination.next_cursor of the previous page, sent with the same other params: the next page of the same stored copy of the list, so a walk never skips or repeats a row when the cache refreshes or the site reorders. A cursor for other params is 400 invalid_cursor; a copy that is gone is 410 cursor_expired (start again without cursor).
+- `max_age` (integer, optional): Serve a stored answer only when it was read at most this many seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any other value is 400 invalid_max_age.
 
 <details>
 <summary>Example response</summary>
@@ -1753,9 +1753,9 @@ Parameters:
 - `types` (string, optional): optional comma list of kinds to search instead of geos (geo, accommodation, attraction, attraction_product, eatery, airline, ship, cruise_line); omit for cities, regions and countries.
 - `limit` (integer, optional): Rows in one page, 1 to 200 (default 50).
 - `offset` (integer, optional): Rows to skip before the page starts (default 0).
-- `undefined` (string, optional)
-- `undefined` (string, optional)
-- `undefined` (string, optional)
+- `fields` (string, optional): Row fields to keep in a list answer, comma separated (at most 50). A dot reaches into an object, or into each object of an array (venue.city). A name no row has is a 400 that lists the fields a row has.
+- `cursor` (string, optional): pagination.next_cursor of the previous page, sent with the same other params: the next page of the same stored copy of the list, so a walk never skips or repeats a row when the cache refreshes or the site reorders. A cursor for other params is 400 invalid_cursor; a copy that is gone is 410 cursor_expired (start again without cursor).
+- `max_age` (integer, optional): Serve a stored answer only when it was read at most this many seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any other value is 400 invalid_max_age.
 
 <details>
 <summary>Example response</summary>
@@ -1818,7 +1818,7 @@ Parameters:
 - `lat` (string, optional): optional latitude to rank results near (give together with lng).
 - `lng` (string, optional): optional longitude to rank results near (give together with lat).
 - `types` (string, optional): optional comma list of kinds to keep: geo, accommodation, attraction, attraction_product, eatery, airline, ship, cruise_line (e.g. geo for cities and countries only); the filter keeps the ranking of the unfiltered list.
-- `undefined` (string, optional)
+- `max_age` (integer, optional): Serve a stored answer only when it was read at most this many seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any other value is 400 invalid_max_age.
 
 <details>
 <summary>Example response</summary>
@@ -1878,7 +1878,7 @@ Parameters:
 - `lat` (string, optional): optional latitude to rank results near (give together with lng).
 - `lng` (string, optional): optional longitude to rank results near (give together with lat).
 - `types` (string, optional): optional comma list of kinds to search (geo, accommodation, attraction, attraction_product, eatery, airline, ship, cruise_line); omit for every kind.
-- `undefined` (string, optional)
+- `max_age` (integer, optional): Serve a stored answer only when it was read at most this many seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any other value is 400 invalid_max_age.
 
 <details>
 <summary>Example response</summary>

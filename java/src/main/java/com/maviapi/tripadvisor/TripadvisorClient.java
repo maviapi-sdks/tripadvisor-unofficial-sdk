@@ -74,9 +74,17 @@ public class TripadvisorClient {
      *     30*N)
      *   limit (integer): Rows in one page, 1 to 200 (default 50)
      *   offset (integer): Rows to skip before the page starts (default 0)
-     *   undefined (string)
-     *   undefined (string)
-     *   undefined (string)
+     *   fields (string): Row fields to keep in a list answer, comma separated (at most
+     *     50). A dot reaches into an object, or into each object of an array (venue.city).
+     *     A name no row has is a 400 that lists the fields a row has
+     *   cursor (string): pagination.next_cursor of the previous page, sent with the same
+     *     other params: the next page of the same stored copy of the list, so a walk never
+     *     skips or repeats a row when the cache refreshes or the site reorders. A cursor
+     *     for other params is 400 invalid_cursor; a copy that is gone is 410
+     *     cursor_expired (start again without cursor)
+     *   max_age (integer): Serve a stored answer only when it was read at most this many
+     *     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
+     *     other value is 400 invalid_max_age
      */
     public String attractions(Map<String, Object> params) {
         return get("/attractions", params);
@@ -101,7 +109,9 @@ public class TripadvisorClient {
      *     Nature & Parks, 56 Fun & Games, 20 Nightlife, 40 Spas & Wellness, 41 Classes &
      *     Workshops, 48 Zoos & Aquariums, 52 Water & Amusement Parks, 53 Casinos &
      *     Gambling, 55 Boat Tours & Water Sports
-     *   undefined (string)
+     *   max_age (integer): Serve a stored answer only when it was read at most this many
+     *     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
+     *     other value is 400 invalid_max_age
      */
     public String attractionsReviewed(Map<String, Object> params) {
         return get("/attractions-reviewed", params);
@@ -129,9 +139,17 @@ public class TripadvisorClient {
      *     to 333 for restaurants, 1000 otherwise
      *   limit (integer): Rows in one page, 1 to 200 (default 50)
      *   offset (integer): Rows to skip before the page starts (default 0)
-     *   undefined (string)
-     *   undefined (string)
-     *   undefined (string)
+     *   fields (string): Row fields to keep in a list answer, comma separated (at most
+     *     50). A dot reaches into an object, or into each object of an array (venue.city).
+     *     A name no row has is a 400 that lists the fields a row has
+     *   cursor (string): pagination.next_cursor of the previous page, sent with the same
+     *     other params: the next page of the same stored copy of the list, so a walk never
+     *     skips or repeats a row when the cache refreshes or the site reorders. A cursor
+     *     for other params is 400 invalid_cursor; a copy that is gone is 410
+     *     cursor_expired (start again without cursor)
+     *   max_age (integer): Serve a stored answer only when it was read at most this many
+     *     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
+     *     other value is 400 invalid_max_age
      */
     public String explore(Map<String, Object> params) {
         return get("/explore", params);
@@ -154,7 +172,9 @@ public class TripadvisorClient {
      *     297962 (Antalya), 293969 (Türkiye)
      *   ids (string): comma-separated list of up to 20 geo_ids; when given, overrides
      *     `geo` and returns one record per id
-     *   undefined (string)
+     *   max_age (integer): Serve a stored answer only when it was read at most this many
+     *     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
+     *     other value is 400 invalid_max_age
      */
     public String geo(Map<String, Object> params) {
         return get("/geo", params);
@@ -178,9 +198,17 @@ public class TripadvisorClient {
      *   childrenAges (string): comma-separated children ages, e.g. 4,9
      *   limit (integer): Rows in one page, 1 to 200 (default 50)
      *   offset (integer): Rows to skip before the page starts (default 0)
-     *   undefined (string)
-     *   undefined (string)
-     *   undefined (string)
+     *   fields (string): Row fields to keep in a list answer, comma separated (at most
+     *     50). A dot reaches into an object, or into each object of an array (venue.city).
+     *     A name no row has is a 400 that lists the fields a row has
+     *   cursor (string): pagination.next_cursor of the previous page, sent with the same
+     *     other params: the next page of the same stored copy of the list, so a walk never
+     *     skips or repeats a row when the cache refreshes or the site reorders. A cursor
+     *     for other params is 400 invalid_cursor; a copy that is gone is 410
+     *     cursor_expired (start again without cursor)
+     *   max_age (integer): Serve a stored answer only when it was read at most this many
+     *     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
+     *     other value is 400 invalid_max_age
      */
     public String hotelOffers(Map<String, Object> params) {
         return get("/hotel-offers", params);
@@ -208,7 +236,9 @@ public class TripadvisorClient {
      *   adults (integer): number of adults (1-16)
      *   rooms (integer): number of rooms (1-8)
      *   currency (string): ISO 4217 currency code for the prices, e.g. USD, EUR, GBP
-     *   undefined (string)
+     *   max_age (integer): Serve a stored answer only when it was read at most this many
+     *     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
+     *     other value is 400 invalid_max_age
      */
     public String hotelOffersAll(Map<String, Object> params) {
         return get("/hotel-offers-all", params);
@@ -239,7 +269,9 @@ public class TripadvisorClient {
      *   sort (string): POPULARITY (traveler ranked), BEST_VALUE, PRICE_LOW_TO_HIGH or
      *     DISTANCE (to the city center). One of: POPULARITY, BEST_VALUE,
      *     PRICE_LOW_TO_HIGH, DISTANCE
-     *   undefined (string)
+     *   max_age (integer): Serve a stored answer only when it was read at most this many
+     *     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
+     *     other value is 400 invalid_max_age
      */
     public String hotelOffersEveryHotel(Map<String, Object> params) {
         return get("/hotel-offers-every-hotel", params);
@@ -260,9 +292,17 @@ public class TripadvisorClient {
      *     30*N)
      *   limit (integer): Rows in one page, 1 to 200 (default 50)
      *   offset (integer): Rows to skip before the page starts (default 0)
-     *   undefined (string)
-     *   undefined (string)
-     *   undefined (string)
+     *   fields (string): Row fields to keep in a list answer, comma separated (at most
+     *     50). A dot reaches into an object, or into each object of an array (venue.city).
+     *     A name no row has is a 400 that lists the fields a row has
+     *   cursor (string): pagination.next_cursor of the previous page, sent with the same
+     *     other params: the next page of the same stored copy of the list, so a walk never
+     *     skips or repeats a row when the cache refreshes or the site reorders. A cursor
+     *     for other params is 400 invalid_cursor; a copy that is gone is 410
+     *     cursor_expired (start again without cursor)
+     *   max_age (integer): Serve a stored answer only when it was read at most this many
+     *     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
+     *     other value is 400 invalid_max_age
      */
     public String hotels(Map<String, Object> params) {
         return get("/hotels", params);
@@ -281,9 +321,17 @@ public class TripadvisorClient {
      *     e.g. 187147 for Paris
      *   limit (integer): Rows in one page, 1 to 1000 (default 100)
      *   offset (integer): Rows to skip before the page starts (default 0)
-     *   undefined (string)
-     *   undefined (string)
-     *   undefined (string)
+     *   fields (string): Row fields to keep in a list answer, comma separated (at most
+     *     50). A dot reaches into an object, or into each object of an array (venue.city).
+     *     A name no row has is a 400 that lists the fields a row has
+     *   cursor (string): pagination.next_cursor of the previous page, sent with the same
+     *     other params: the next page of the same stored copy of the list, so a walk never
+     *     skips or repeats a row when the cache refreshes or the site reorders. A cursor
+     *     for other params is 400 invalid_cursor; a copy that is gone is 410
+     *     cursor_expired (start again without cursor)
+     *   max_age (integer): Serve a stored answer only when it was read at most this many
+     *     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
+     *     other value is 400 invalid_max_age
      */
     public String hotelsAll(Map<String, Object> params) {
         return get("/hotels-all", params);
@@ -303,9 +351,17 @@ public class TripadvisorClient {
      *     in a place URL), e.g. 294555
      *   limit (integer): Rows in one page, 1 to 30 (default 10)
      *   offset (integer): Rows to skip before the page starts (default 0)
-     *   undefined (string)
-     *   undefined (string)
-     *   undefined (string)
+     *   fields (string): Row fields to keep in a list answer, comma separated (at most
+     *     50). A dot reaches into an object, or into each object of an array (venue.city).
+     *     A name no row has is a 400 that lists the fields a row has
+     *   cursor (string): pagination.next_cursor of the previous page, sent with the same
+     *     other params: the next page of the same stored copy of the list, so a walk never
+     *     skips or repeats a row when the cache refreshes or the site reorders. A cursor
+     *     for other params is 400 invalid_cursor; a copy that is gone is 410
+     *     cursor_expired (start again without cursor)
+     *   max_age (integer): Serve a stored answer only when it was read at most this many
+     *     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
+     *     other value is 400 invalid_max_age
      */
     public String photos(Map<String, Object> params) {
         return get("/photos", params);
@@ -323,7 +379,9 @@ public class TripadvisorClient {
      * Parameters:
      *   id (string): TripAdvisor place id (the id the list endpoints return, the d<id>
      *     in a place URL), e.g. 250927
-     *   undefined (string)
+     *   max_age (integer): Serve a stored answer only when it was read at most this many
+     *     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
+     *     other value is 400 invalid_max_age
      */
     public String photosGallery(Map<String, Object> params) {
         return get("/photos-gallery", params);
@@ -344,7 +402,9 @@ public class TripadvisorClient {
      *     not say
      *   type (string): hotel, restaurant or attraction; the place's real type wins when
      *     they differ. One of: hotel, restaurant, attraction
-     *   undefined (string)
+     *   max_age (integer): Serve a stored answer only when it was read at most this many
+     *     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
+     *     other value is 400 invalid_max_age
      */
     public String place(Map<String, Object> params) {
         return get("/place", params);
@@ -364,9 +424,17 @@ public class TripadvisorClient {
      *   photos (integer): photos per place, 0 to 20 (0 leaves them out)
      *   limit (integer): Rows in one page, 1 to 50 (default 50)
      *   offset (integer): Rows to skip before the page starts (default 0)
-     *   undefined (string)
-     *   undefined (string)
-     *   undefined (string)
+     *   fields (string): Row fields to keep in a list answer, comma separated (at most
+     *     50). A dot reaches into an object, or into each object of an array (venue.city).
+     *     A name no row has is a 400 that lists the fields a row has
+     *   cursor (string): pagination.next_cursor of the previous page, sent with the same
+     *     other params: the next page of the same stored copy of the list, so a walk never
+     *     skips or repeats a row when the cache refreshes or the site reorders. A cursor
+     *     for other params is 400 invalid_cursor; a copy that is gone is 410
+     *     cursor_expired (start again without cursor)
+     *   max_age (integer): Serve a stored answer only when it was read at most this many
+     *     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
+     *     other value is 400 invalid_max_age
      */
     public String placesBatch(Map<String, Object> params) {
         return get("/places-batch", params);
@@ -386,7 +454,9 @@ public class TripadvisorClient {
      *   ids (string): comma list of up to 50 TripAdvisor place ids (hotels, restaurants
      *     or attractions from any list endpoint)
      *   photos (integer): photos per place, 0 to 20 (0 leaves them out)
-     *   undefined (string)
+     *   max_age (integer): Serve a stored answer only when it was read at most this many
+     *     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
+     *     other value is 400 invalid_max_age
      */
     public String placesBatchSourced(Map<String, Object> params) {
         return get("/places-batch-sourced", params);
@@ -412,9 +482,17 @@ public class TripadvisorClient {
      *     restaurants, hotels
      *   limit (integer): Rows in one page, 1 to 100 (default 50)
      *   offset (integer): Rows to skip before the page starts (default 0)
-     *   undefined (string)
-     *   undefined (string)
-     *   undefined (string)
+     *   fields (string): Row fields to keep in a list answer, comma separated (at most
+     *     50). A dot reaches into an object, or into each object of an array (venue.city).
+     *     A name no row has is a 400 that lists the fields a row has
+     *   cursor (string): pagination.next_cursor of the previous page, sent with the same
+     *     other params: the next page of the same stored copy of the list, so a walk never
+     *     skips or repeats a row when the cache refreshes or the site reorders. A cursor
+     *     for other params is 400 invalid_cursor; a copy that is gone is 410
+     *     cursor_expired (start again without cursor)
+     *   max_age (integer): Serve a stored answer only when it was read at most this many
+     *     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
+     *     other value is 400 invalid_max_age
      */
     public String placesInArea(Map<String, Object> params) {
         return get("/places-in-area", params);
@@ -433,9 +511,17 @@ public class TripadvisorClient {
      *     30*N)
      *   limit (integer): Rows in one page, 1 to 200 (default 50)
      *   offset (integer): Rows to skip before the page starts (default 0)
-     *   undefined (string)
-     *   undefined (string)
-     *   undefined (string)
+     *   fields (string): Row fields to keep in a list answer, comma separated (at most
+     *     50). A dot reaches into an object, or into each object of an array (venue.city).
+     *     A name no row has is a 400 that lists the fields a row has
+     *   cursor (string): pagination.next_cursor of the previous page, sent with the same
+     *     other params: the next page of the same stored copy of the list, so a walk never
+     *     skips or repeats a row when the cache refreshes or the site reorders. A cursor
+     *     for other params is 400 invalid_cursor; a copy that is gone is 410
+     *     cursor_expired (start again without cursor)
+     *   max_age (integer): Serve a stored answer only when it was read at most this many
+     *     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
+     *     other value is 400 invalid_max_age
      */
     public String restaurants(Map<String, Object> params) {
         return get("/restaurants", params);
@@ -459,7 +545,9 @@ public class TripadvisorClient {
      *     10663, Italian or 4617); comma-separate several to match any of them
      *   price (string): optional price range: cheap (Cheap Eats), mid (Mid-range) or
      *     fine (Fine Dining); comma-separate several, e.g. cheap,mid
-     *   undefined (string)
+     *   max_age (integer): Serve a stored answer only when it was read at most this many
+     *     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
+     *     other value is 400 invalid_max_age
      */
     public String restaurantsFiltered(Map<String, Object> params) {
         return get("/restaurants-filtered", params);
@@ -483,9 +571,17 @@ public class TripadvisorClient {
      *   page (integer): 1-based page of 15 reviews
      *   limit (integer): Rows in one page, 1 to 200 (default 50)
      *   offset (integer): Rows to skip before the page starts (default 0)
-     *   undefined (string)
-     *   undefined (string)
-     *   undefined (string)
+     *   fields (string): Row fields to keep in a list answer, comma separated (at most
+     *     50). A dot reaches into an object, or into each object of an array (venue.city).
+     *     A name no row has is a 400 that lists the fields a row has
+     *   cursor (string): pagination.next_cursor of the previous page, sent with the same
+     *     other params: the next page of the same stored copy of the list, so a walk never
+     *     skips or repeats a row when the cache refreshes or the site reorders. A cursor
+     *     for other params is 400 invalid_cursor; a copy that is gone is 410
+     *     cursor_expired (start again without cursor)
+     *   max_age (integer): Serve a stored answer only when it was read at most this many
+     *     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
+     *     other value is 400 invalid_max_age
      */
     public String reviews(Map<String, Object> params) {
         return get("/reviews", params);
@@ -504,9 +600,17 @@ public class TripadvisorClient {
      *     cruise_line); omit for cities, regions and countries
      *   limit (integer): Rows in one page, 1 to 200 (default 50)
      *   offset (integer): Rows to skip before the page starts (default 0)
-     *   undefined (string)
-     *   undefined (string)
-     *   undefined (string)
+     *   fields (string): Row fields to keep in a list answer, comma separated (at most
+     *     50). A dot reaches into an object, or into each object of an array (venue.city).
+     *     A name no row has is a 400 that lists the fields a row has
+     *   cursor (string): pagination.next_cursor of the previous page, sent with the same
+     *     other params: the next page of the same stored copy of the list, so a walk never
+     *     skips or repeats a row when the cache refreshes or the site reorders. A cursor
+     *     for other params is 400 invalid_cursor; a copy that is gone is 410
+     *     cursor_expired (start again without cursor)
+     *   max_age (integer): Serve a stored answer only when it was read at most this many
+     *     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
+     *     other value is 400 invalid_max_age
      */
     public String search(Map<String, Object> params) {
         return get("/search", params);
@@ -529,7 +633,9 @@ public class TripadvisorClient {
      *   types (string): optional comma list of kinds to keep: geo, accommodation,
      *     attraction, attraction_product, eatery, airline, ship, cruise_line (e.g. geo for
      *     cities and countries only); the filter keeps the ranking of the unfiltered list
-     *   undefined (string)
+     *   max_age (integer): Serve a stored answer only when it was read at most this many
+     *     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
+     *     other value is 400 invalid_max_age
      */
     public String searchGrouped(Map<String, Object> params) {
         return get("/search-grouped", params);
@@ -548,7 +654,9 @@ public class TripadvisorClient {
      *   types (string): optional comma list of kinds to search (geo, accommodation,
      *     attraction, attraction_product, eatery, airline, ship, cruise_line); omit for
      *     every kind
-     *   undefined (string)
+     *   max_age (integer): Serve a stored answer only when it was read at most this many
+     *     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
+     *     other value is 400 invalid_max_age
      */
     public String searchPlaces(Map<String, Object> params) {
         return get("/search-places", params);

@@ -49,7 +49,7 @@ class TripadvisorClient:
         self.base_url = root.rstrip("/") + "/v1/sites/tripadvisor"
         self.timeout = timeout
 
-    def attractions(self, *, geo: Optional[str] = None, page: Optional[int] = None, limit: Optional[int] = None, offset: Optional[int] = None, undefined: Optional[str] = None, undefined: Optional[str] = None, undefined: Optional[str] = None) -> Dict[str, Any]:
+    def attractions(self, *, geo: Optional[str] = None, page: Optional[int] = None, limit: Optional[int] = None, offset: Optional[int] = None, fields: Optional[str] = None, cursor: Optional[str] = None, max_age: Optional[int] = None) -> Dict[str, Any]:
         """
         Top attractions in a location in traveler-favorite order, 30 per page.
 
@@ -64,13 +64,21 @@ class TripadvisorClient:
             30*N)
           limit (integer): Rows in one page, 1 to 200 (default 50)
           offset (integer): Rows to skip before the page starts (default 0)
-          undefined (string)
-          undefined (string)
-          undefined (string)
+          fields (string): Row fields to keep in a list answer, comma separated (at most
+            50). A dot reaches into an object, or into each object of an array (venue.city).
+            A name no row has is a 400 that lists the fields a row has
+          cursor (string): pagination.next_cursor of the previous page, sent with the same
+            other params: the next page of the same stored copy of the list, so a walk never
+            skips or repeats a row when the cache refreshes or the site reorders. A cursor
+            for other params is 400 invalid_cursor; a copy that is gone is 410
+            cursor_expired (start again without cursor)
+          max_age (integer): Serve a stored answer only when it was read at most this many
+            seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
+            other value is 400 invalid_max_age
         """
-        return self._get("/attractions", {"geo": geo, "page": page, "limit": limit, "offset": offset, undefined: undefined, undefined: undefined, undefined: undefined})
+        return self._get("/attractions", {"geo": geo, "page": page, "limit": limit, "offset": offset, "fields": fields, "cursor": cursor, "max_age": max_age})
 
-    def attractions_reviewed(self, *, geo: Optional[str] = None, page: Optional[int] = None, category: Optional[str] = None, undefined: Optional[str] = None) -> Dict[str, Any]:
+    def attractions_reviewed(self, *, geo: Optional[str] = None, page: Optional[int] = None, category: Optional[str] = None, max_age: Optional[int] = None) -> Dict[str, Any]:
         """
         Reviewed attractions in a location in traveler-favorite order, 30 site ranks per
         page, optionally limited to one category.
@@ -90,11 +98,13 @@ class TripadvisorClient:
             Nature & Parks, 56 Fun & Games, 20 Nightlife, 40 Spas & Wellness, 41 Classes &
             Workshops, 48 Zoos & Aquariums, 52 Water & Amusement Parks, 53 Casinos &
             Gambling, 55 Boat Tours & Water Sports
-          undefined (string)
+          max_age (integer): Serve a stored answer only when it was read at most this many
+            seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
+            other value is 400 invalid_max_age
         """
-        return self._get("/attractions-reviewed", {"geo": geo, "page": page, "category": category, undefined: undefined})
+        return self._get("/attractions-reviewed", {"geo": geo, "page": page, "category": category, "max_age": max_age})
 
-    def explore(self, *, q: Optional[str] = None, kind: Optional[str] = None, reviews: Optional[int] = None, page: Optional[int] = None, limit: Optional[int] = None, offset: Optional[int] = None, undefined: Optional[str] = None, undefined: Optional[str] = None, undefined: Optional[str] = None) -> Dict[str, Any]:
+    def explore(self, *, q: Optional[str] = None, kind: Optional[str] = None, reviews: Optional[int] = None, page: Optional[int] = None, limit: Optional[int] = None, offset: Optional[int] = None, fields: Optional[str] = None, cursor: Optional[str] = None, max_age: Optional[int] = None) -> Dict[str, Any]:
         """
         Trip planner in one call: a place name or geo_id resolved to its location, then its
         attractions, hotels or restaurants listed 30 per page.
@@ -117,13 +127,21 @@ class TripadvisorClient:
             to 333 for restaurants, 1000 otherwise
           limit (integer): Rows in one page, 1 to 200 (default 50)
           offset (integer): Rows to skip before the page starts (default 0)
-          undefined (string)
-          undefined (string)
-          undefined (string)
+          fields (string): Row fields to keep in a list answer, comma separated (at most
+            50). A dot reaches into an object, or into each object of an array (venue.city).
+            A name no row has is a 400 that lists the fields a row has
+          cursor (string): pagination.next_cursor of the previous page, sent with the same
+            other params: the next page of the same stored copy of the list, so a walk never
+            skips or repeats a row when the cache refreshes or the site reorders. A cursor
+            for other params is 400 invalid_cursor; a copy that is gone is 410
+            cursor_expired (start again without cursor)
+          max_age (integer): Serve a stored answer only when it was read at most this many
+            seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
+            other value is 400 invalid_max_age
         """
-        return self._get("/explore", {"q": q, "kind": kind, "reviews": reviews, "page": page, "limit": limit, "offset": offset, undefined: undefined, undefined: undefined, undefined: undefined})
+        return self._get("/explore", {"q": q, "kind": kind, "reviews": reviews, "page": page, "limit": limit, "offset": offset, "fields": fields, "cursor": cursor, "max_age": max_age})
 
-    def geo(self, *, geo: Optional[str] = None, ids: Optional[str] = None, undefined: Optional[str] = None) -> Dict[str, Any]:
+    def geo(self, *, geo: Optional[str] = None, ids: Optional[str] = None, max_age: Optional[int] = None) -> Dict[str, Any]:
         """
         One TripAdvisor geo location (city, district, region, country, continent) with its
         chain of parent locations, nearest first.
@@ -141,11 +159,13 @@ class TripadvisorClient:
             297962 (Antalya), 293969 (Türkiye)
           ids (string): comma-separated list of up to 20 geo_ids; when given, overrides
             `geo` and returns one record per id
-          undefined (string)
+          max_age (integer): Serve a stored answer only when it was read at most this many
+            seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
+            other value is 400 invalid_max_age
         """
-        return self._get("/geo", {"geo": geo, "ids": ids, undefined: undefined})
+        return self._get("/geo", {"geo": geo, "ids": ids, "max_age": max_age})
 
-    def hotel_offers(self, *, geo: Optional[str] = None, checkInDate: Optional[str] = None, checkOutDate: Optional[str] = None, adults: Optional[int] = None, rooms: Optional[int] = None, childrenAges: Optional[str] = None, limit: Optional[int] = None, offset: Optional[int] = None, undefined: Optional[str] = None, undefined: Optional[str] = None, undefined: Optional[str] = None) -> Dict[str, Any]:
+    def hotel_offers(self, *, geo: Optional[str] = None, checkInDate: Optional[str] = None, checkOutDate: Optional[str] = None, adults: Optional[int] = None, rooms: Optional[int] = None, childrenAges: Optional[str] = None, limit: Optional[int] = None, offset: Optional[int] = None, fields: Optional[str] = None, cursor: Optional[str] = None, max_age: Optional[int] = None) -> Dict[str, Any]:
         """
         Live hotel price offers for a location and stay dates: the first 30 hotels in
         traveler-ranked order.
@@ -164,13 +184,21 @@ class TripadvisorClient:
           childrenAges (string): comma-separated children ages, e.g. 4,9
           limit (integer): Rows in one page, 1 to 200 (default 50)
           offset (integer): Rows to skip before the page starts (default 0)
-          undefined (string)
-          undefined (string)
-          undefined (string)
+          fields (string): Row fields to keep in a list answer, comma separated (at most
+            50). A dot reaches into an object, or into each object of an array (venue.city).
+            A name no row has is a 400 that lists the fields a row has
+          cursor (string): pagination.next_cursor of the previous page, sent with the same
+            other params: the next page of the same stored copy of the list, so a walk never
+            skips or repeats a row when the cache refreshes or the site reorders. A cursor
+            for other params is 400 invalid_cursor; a copy that is gone is 410
+            cursor_expired (start again without cursor)
+          max_age (integer): Serve a stored answer only when it was read at most this many
+            seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
+            other value is 400 invalid_max_age
         """
-        return self._get("/hotel-offers", {"geo": geo, "checkInDate": checkInDate, "checkOutDate": checkOutDate, "adults": adults, "rooms": rooms, "childrenAges": childrenAges, "limit": limit, "offset": offset, undefined: undefined, undefined: undefined, undefined: undefined})
+        return self._get("/hotel-offers", {"geo": geo, "checkInDate": checkInDate, "checkOutDate": checkOutDate, "adults": adults, "rooms": rooms, "childrenAges": childrenAges, "limit": limit, "offset": offset, "fields": fields, "cursor": cursor, "max_age": max_age})
 
-    def hotel_offers_all(self, *, hotel_id: Optional[str] = None, checkin: Optional[str] = None, checkout: Optional[str] = None, adults: Optional[int] = None, rooms: Optional[int] = None, currency: Optional[str] = None, undefined: Optional[str] = None) -> Dict[str, Any]:
+    def hotel_offers_all(self, *, hotel_id: Optional[str] = None, checkin: Optional[str] = None, checkout: Optional[str] = None, adults: Optional[int] = None, rooms: Optional[int] = None, currency: Optional[str] = None, max_age: Optional[int] = None) -> Dict[str, Any]:
         """
         Every booking-site offer Tripadvisor lists for one hotel and stay (the full "View
         all deals" list), cheapest first.
@@ -193,11 +221,13 @@ class TripadvisorClient:
           adults (integer): number of adults (1-16)
           rooms (integer): number of rooms (1-8)
           currency (string): ISO 4217 currency code for the prices, e.g. USD, EUR, GBP
-          undefined (string)
+          max_age (integer): Serve a stored answer only when it was read at most this many
+            seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
+            other value is 400 invalid_max_age
         """
-        return self._get("/hotel-offers-all", {"hotel_id": hotel_id, "checkin": checkin, "checkout": checkout, "adults": adults, "rooms": rooms, "currency": currency, undefined: undefined})
+        return self._get("/hotel-offers-all", {"hotel_id": hotel_id, "checkin": checkin, "checkout": checkout, "adults": adults, "rooms": rooms, "currency": currency, "max_age": max_age})
 
-    def hotel_offers_every_hotel(self, *, geo: Optional[str] = None, checkInDate: Optional[str] = None, checkOutDate: Optional[str] = None, adults: Optional[int] = None, rooms: Optional[int] = None, childrenAges: Optional[str] = None, currency: Optional[str] = None, sort: Optional[str] = None, undefined: Optional[str] = None) -> Dict[str, Any]:
+    def hotel_offers_every_hotel(self, *, geo: Optional[str] = None, checkInDate: Optional[str] = None, checkOutDate: Optional[str] = None, adults: Optional[int] = None, rooms: Optional[int] = None, childrenAges: Optional[str] = None, currency: Optional[str] = None, sort: Optional[str] = None, max_age: Optional[int] = None) -> Dict[str, Any]:
         """
         Live hotel offers for a location and stay dates: every hotel the location lists, in
         the chosen order, priced in the requested currency.
@@ -223,11 +253,13 @@ class TripadvisorClient:
           sort (string): POPULARITY (traveler ranked), BEST_VALUE, PRICE_LOW_TO_HIGH or
             DISTANCE (to the city center). One of: POPULARITY, BEST_VALUE,
             PRICE_LOW_TO_HIGH, DISTANCE
-          undefined (string)
+          max_age (integer): Serve a stored answer only when it was read at most this many
+            seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
+            other value is 400 invalid_max_age
         """
-        return self._get("/hotel-offers-every-hotel", {"geo": geo, "checkInDate": checkInDate, "checkOutDate": checkOutDate, "adults": adults, "rooms": rooms, "childrenAges": childrenAges, "currency": currency, "sort": sort, undefined: undefined})
+        return self._get("/hotel-offers-every-hotel", {"geo": geo, "checkInDate": checkInDate, "checkOutDate": checkOutDate, "adults": adults, "rooms": rooms, "childrenAges": childrenAges, "currency": currency, "sort": sort, "max_age": max_age})
 
-    def hotels(self, *, geo: Optional[str] = None, page: Optional[int] = None, limit: Optional[int] = None, offset: Optional[int] = None, undefined: Optional[str] = None, undefined: Optional[str] = None, undefined: Optional[str] = None) -> Dict[str, Any]:
+    def hotels(self, *, geo: Optional[str] = None, page: Optional[int] = None, limit: Optional[int] = None, offset: Optional[int] = None, fields: Optional[str] = None, cursor: Optional[str] = None, max_age: Optional[int] = None) -> Dict[str, Any]:
         """
         Hotels and other lodging in a location, 30 per page in traveler-ranked order.
 
@@ -243,13 +275,21 @@ class TripadvisorClient:
             30*N)
           limit (integer): Rows in one page, 1 to 200 (default 50)
           offset (integer): Rows to skip before the page starts (default 0)
-          undefined (string)
-          undefined (string)
-          undefined (string)
+          fields (string): Row fields to keep in a list answer, comma separated (at most
+            50). A dot reaches into an object, or into each object of an array (venue.city).
+            A name no row has is a 400 that lists the fields a row has
+          cursor (string): pagination.next_cursor of the previous page, sent with the same
+            other params: the next page of the same stored copy of the list, so a walk never
+            skips or repeats a row when the cache refreshes or the site reorders. A cursor
+            for other params is 400 invalid_cursor; a copy that is gone is 410
+            cursor_expired (start again without cursor)
+          max_age (integer): Serve a stored answer only when it was read at most this many
+            seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
+            other value is 400 invalid_max_age
         """
-        return self._get("/hotels", {"geo": geo, "page": page, "limit": limit, "offset": offset, undefined: undefined, undefined: undefined, undefined: undefined})
+        return self._get("/hotels", {"geo": geo, "page": page, "limit": limit, "offset": offset, "fields": fields, "cursor": cursor, "max_age": max_age})
 
-    def hotels_all(self, *, geo: Optional[str] = None, limit: Optional[int] = None, offset: Optional[int] = None, undefined: Optional[str] = None, undefined: Optional[str] = None, undefined: Optional[str] = None) -> Dict[str, Any]:
+    def hotels_all(self, *, geo: Optional[str] = None, limit: Optional[int] = None, offset: Optional[int] = None, fields: Optional[str] = None, cursor: Optional[str] = None, max_age: Optional[int] = None) -> Dict[str, Any]:
         """
         Up to the first 1000 hotels of a location in one call, in traveler-ranked order.
 
@@ -263,13 +303,21 @@ class TripadvisorClient:
             e.g. 187147 for Paris
           limit (integer): Rows in one page, 1 to 1000 (default 100)
           offset (integer): Rows to skip before the page starts (default 0)
-          undefined (string)
-          undefined (string)
-          undefined (string)
+          fields (string): Row fields to keep in a list answer, comma separated (at most
+            50). A dot reaches into an object, or into each object of an array (venue.city).
+            A name no row has is a 400 that lists the fields a row has
+          cursor (string): pagination.next_cursor of the previous page, sent with the same
+            other params: the next page of the same stored copy of the list, so a walk never
+            skips or repeats a row when the cache refreshes or the site reorders. A cursor
+            for other params is 400 invalid_cursor; a copy that is gone is 410
+            cursor_expired (start again without cursor)
+          max_age (integer): Serve a stored answer only when it was read at most this many
+            seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
+            other value is 400 invalid_max_age
         """
-        return self._get("/hotels-all", {"geo": geo, "limit": limit, "offset": offset, undefined: undefined, undefined: undefined, undefined: undefined})
+        return self._get("/hotels-all", {"geo": geo, "limit": limit, "offset": offset, "fields": fields, "cursor": cursor, "max_age": max_age})
 
-    def photos(self, *, id: Optional[str] = None, limit: Optional[int] = None, offset: Optional[int] = None, undefined: Optional[str] = None, undefined: Optional[str] = None, undefined: Optional[str] = None) -> Dict[str, Any]:
+    def photos(self, *, id: Optional[str] = None, limit: Optional[int] = None, offset: Optional[int] = None, fields: Optional[str] = None, cursor: Optional[str] = None, max_age: Optional[int] = None) -> Dict[str, Any]:
         """
         The first 100 photos of one place (hotel, restaurant or attraction) in gallery
         order.
@@ -284,13 +332,21 @@ class TripadvisorClient:
             in a place URL), e.g. 294555
           limit (integer): Rows in one page, 1 to 30 (default 10)
           offset (integer): Rows to skip before the page starts (default 0)
-          undefined (string)
-          undefined (string)
-          undefined (string)
+          fields (string): Row fields to keep in a list answer, comma separated (at most
+            50). A dot reaches into an object, or into each object of an array (venue.city).
+            A name no row has is a 400 that lists the fields a row has
+          cursor (string): pagination.next_cursor of the previous page, sent with the same
+            other params: the next page of the same stored copy of the list, so a walk never
+            skips or repeats a row when the cache refreshes or the site reorders. A cursor
+            for other params is 400 invalid_cursor; a copy that is gone is 410
+            cursor_expired (start again without cursor)
+          max_age (integer): Serve a stored answer only when it was read at most this many
+            seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
+            other value is 400 invalid_max_age
         """
-        return self._get("/photos", {"id": id, "limit": limit, "offset": offset, undefined: undefined, undefined: undefined, undefined: undefined})
+        return self._get("/photos", {"id": id, "limit": limit, "offset": offset, "fields": fields, "cursor": cursor, "max_age": max_age})
 
-    def photos_gallery(self, *, id: Optional[str] = None, undefined: Optional[str] = None) -> Dict[str, Any]:
+    def photos_gallery(self, *, id: Optional[str] = None, max_age: Optional[int] = None) -> Dict[str, Any]:
         """
         The photo gallery of one place (hotel, restaurant or attraction), up to 100 photos
         in gallery order.
@@ -303,11 +359,13 @@ class TripadvisorClient:
         Parameters:
           id (string): TripAdvisor place id (the id the list endpoints return, the d<id>
             in a place URL), e.g. 250927
-          undefined (string)
+          max_age (integer): Serve a stored answer only when it was read at most this many
+            seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
+            other value is 400 invalid_max_age
         """
-        return self._get("/photos-gallery", {"id": id, undefined: undefined})
+        return self._get("/photos-gallery", {"id": id, "max_age": max_age})
 
-    def place(self, *, id: Optional[str] = None, geo: Optional[str] = None, type: Optional[str] = None, undefined: Optional[str] = None) -> Dict[str, Any]:
+    def place(self, *, id: Optional[str] = None, geo: Optional[str] = None, type: Optional[str] = None, max_age: Optional[int] = None) -> Dict[str, Any]:
         """
         Full detail for one place (hotel, restaurant or attraction), for any place id.
 
@@ -323,11 +381,13 @@ class TripadvisorClient:
             not say
           type (string): hotel, restaurant or attraction; the place's real type wins when
             they differ. One of: hotel, restaurant, attraction
-          undefined (string)
+          max_age (integer): Serve a stored answer only when it was read at most this many
+            seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
+            other value is 400 invalid_max_age
         """
-        return self._get("/place", {"id": id, "geo": geo, "type": type, undefined: undefined})
+        return self._get("/place", {"id": id, "geo": geo, "type": type, "max_age": max_age})
 
-    def places_batch(self, *, ids: Optional[str] = None, photos: Optional[int] = None, limit: Optional[int] = None, offset: Optional[int] = None, undefined: Optional[str] = None, undefined: Optional[str] = None, undefined: Optional[str] = None) -> Dict[str, Any]:
+    def places_batch(self, *, ids: Optional[str] = None, photos: Optional[int] = None, limit: Optional[int] = None, offset: Optional[int] = None, fields: Optional[str] = None, cursor: Optional[str] = None, max_age: Optional[int] = None) -> Dict[str, Any]:
         """
         Full detail for up to 50 places in one call, one record per id in the order given.
 
@@ -342,13 +402,21 @@ class TripadvisorClient:
           photos (integer): photos per place, 0 to 20 (0 leaves them out)
           limit (integer): Rows in one page, 1 to 50 (default 50)
           offset (integer): Rows to skip before the page starts (default 0)
-          undefined (string)
-          undefined (string)
-          undefined (string)
+          fields (string): Row fields to keep in a list answer, comma separated (at most
+            50). A dot reaches into an object, or into each object of an array (venue.city).
+            A name no row has is a 400 that lists the fields a row has
+          cursor (string): pagination.next_cursor of the previous page, sent with the same
+            other params: the next page of the same stored copy of the list, so a walk never
+            skips or repeats a row when the cache refreshes or the site reorders. A cursor
+            for other params is 400 invalid_cursor; a copy that is gone is 410
+            cursor_expired (start again without cursor)
+          max_age (integer): Serve a stored answer only when it was read at most this many
+            seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
+            other value is 400 invalid_max_age
         """
-        return self._get("/places-batch", {"ids": ids, "photos": photos, "limit": limit, "offset": offset, undefined: undefined, undefined: undefined, undefined: undefined})
+        return self._get("/places-batch", {"ids": ids, "photos": photos, "limit": limit, "offset": offset, "fields": fields, "cursor": cursor, "max_age": max_age})
 
-    def places_batch_sourced(self, *, ids: Optional[str] = None, photos: Optional[int] = None, undefined: Optional[str] = None) -> Dict[str, Any]:
+    def places_batch_sourced(self, *, ids: Optional[str] = None, photos: Optional[int] = None, max_age: Optional[int] = None) -> Dict[str, Any]:
         """
         Full detail for up to 50 places in one call, like /places-batch, with where each
         place's coordinates came from.
@@ -363,11 +431,13 @@ class TripadvisorClient:
           ids (string): comma list of up to 50 TripAdvisor place ids (hotels, restaurants
             or attractions from any list endpoint)
           photos (integer): photos per place, 0 to 20 (0 leaves them out)
-          undefined (string)
+          max_age (integer): Serve a stored answer only when it was read at most this many
+            seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
+            other value is 400 invalid_max_age
         """
-        return self._get("/places-batch-sourced", {"ids": ids, "photos": photos, undefined: undefined})
+        return self._get("/places-batch-sourced", {"ids": ids, "photos": photos, "max_age": max_age})
 
-    def places_in_area(self, *, north: Optional[float] = None, south: Optional[float] = None, east: Optional[float] = None, west: Optional[float] = None, type: Optional[str] = None, limit: Optional[int] = None, offset: Optional[int] = None, undefined: Optional[str] = None, undefined: Optional[str] = None, undefined: Optional[str] = None) -> Dict[str, Any]:
+    def places_in_area(self, *, north: Optional[float] = None, south: Optional[float] = None, east: Optional[float] = None, west: Optional[float] = None, type: Optional[str] = None, limit: Optional[int] = None, offset: Optional[int] = None, fields: Optional[str] = None, cursor: Optional[str] = None, max_age: Optional[int] = None) -> Dict[str, Any]:
         """
         Attractions, restaurants or hotels inside a map box, in the site's order.
 
@@ -388,13 +458,21 @@ class TripadvisorClient:
             restaurants, hotels
           limit (integer): Rows in one page, 1 to 100 (default 50)
           offset (integer): Rows to skip before the page starts (default 0)
-          undefined (string)
-          undefined (string)
-          undefined (string)
+          fields (string): Row fields to keep in a list answer, comma separated (at most
+            50). A dot reaches into an object, or into each object of an array (venue.city).
+            A name no row has is a 400 that lists the fields a row has
+          cursor (string): pagination.next_cursor of the previous page, sent with the same
+            other params: the next page of the same stored copy of the list, so a walk never
+            skips or repeats a row when the cache refreshes or the site reorders. A cursor
+            for other params is 400 invalid_cursor; a copy that is gone is 410
+            cursor_expired (start again without cursor)
+          max_age (integer): Serve a stored answer only when it was read at most this many
+            seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
+            other value is 400 invalid_max_age
         """
-        return self._get("/places-in-area", {"north": north, "south": south, "east": east, "west": west, "type": type, "limit": limit, "offset": offset, undefined: undefined, undefined: undefined, undefined: undefined})
+        return self._get("/places-in-area", {"north": north, "south": south, "east": east, "west": west, "type": type, "limit": limit, "offset": offset, "fields": fields, "cursor": cursor, "max_age": max_age})
 
-    def restaurants(self, *, geo: Optional[str] = None, page: Optional[int] = None, limit: Optional[int] = None, offset: Optional[int] = None, undefined: Optional[str] = None, undefined: Optional[str] = None, undefined: Optional[str] = None) -> Dict[str, Any]:
+    def restaurants(self, *, geo: Optional[str] = None, page: Optional[int] = None, limit: Optional[int] = None, offset: Optional[int] = None, fields: Optional[str] = None, cursor: Optional[str] = None, max_age: Optional[int] = None) -> Dict[str, Any]:
         """
         Restaurants in a location, 30 per page in highest-rated order.
 
@@ -408,13 +486,21 @@ class TripadvisorClient:
             30*N)
           limit (integer): Rows in one page, 1 to 200 (default 50)
           offset (integer): Rows to skip before the page starts (default 0)
-          undefined (string)
-          undefined (string)
-          undefined (string)
+          fields (string): Row fields to keep in a list answer, comma separated (at most
+            50). A dot reaches into an object, or into each object of an array (venue.city).
+            A name no row has is a 400 that lists the fields a row has
+          cursor (string): pagination.next_cursor of the previous page, sent with the same
+            other params: the next page of the same stored copy of the list, so a walk never
+            skips or repeats a row when the cache refreshes or the site reorders. A cursor
+            for other params is 400 invalid_cursor; a copy that is gone is 410
+            cursor_expired (start again without cursor)
+          max_age (integer): Serve a stored answer only when it was read at most this many
+            seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
+            other value is 400 invalid_max_age
         """
-        return self._get("/restaurants", {"geo": geo, "page": page, "limit": limit, "offset": offset, undefined: undefined, undefined: undefined, undefined: undefined})
+        return self._get("/restaurants", {"geo": geo, "page": page, "limit": limit, "offset": offset, "fields": fields, "cursor": cursor, "max_age": max_age})
 
-    def restaurants_filtered(self, *, geo: Optional[str] = None, page: Optional[int] = None, cuisine: Optional[str] = None, price: Optional[str] = None, undefined: Optional[str] = None) -> Dict[str, Any]:
+    def restaurants_filtered(self, *, geo: Optional[str] = None, page: Optional[int] = None, cuisine: Optional[str] = None, price: Optional[str] = None, max_age: Optional[int] = None) -> Dict[str, Any]:
         """
         Restaurants in a location, 30 per page in highest-rated order, optionally filtered
         by cuisine and price range.
@@ -433,11 +519,13 @@ class TripadvisorClient:
             10663, Italian or 4617); comma-separate several to match any of them
           price (string): optional price range: cheap (Cheap Eats), mid (Mid-range) or
             fine (Fine Dining); comma-separate several, e.g. cheap,mid
-          undefined (string)
+          max_age (integer): Serve a stored answer only when it was read at most this many
+            seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
+            other value is 400 invalid_max_age
         """
-        return self._get("/restaurants-filtered", {"geo": geo, "page": page, "cuisine": cuisine, "price": price, undefined: undefined})
+        return self._get("/restaurants-filtered", {"geo": geo, "page": page, "cuisine": cuisine, "price": price, "max_age": max_age})
 
-    def reviews(self, *, id: Optional[str] = None, geo: Optional[str] = None, type: Optional[str] = None, page: Optional[int] = None, limit: Optional[int] = None, offset: Optional[int] = None, undefined: Optional[str] = None, undefined: Optional[str] = None, undefined: Optional[str] = None) -> Dict[str, Any]:
+    def reviews(self, *, id: Optional[str] = None, geo: Optional[str] = None, type: Optional[str] = None, page: Optional[int] = None, limit: Optional[int] = None, offset: Optional[int] = None, fields: Optional[str] = None, cursor: Optional[str] = None, max_age: Optional[int] = None) -> Dict[str, Any]:
         """
         Traveler reviews of one place (hotel, restaurant or attraction), newest first, 15
         per page.
@@ -456,13 +544,21 @@ class TripadvisorClient:
           page (integer): 1-based page of 15 reviews
           limit (integer): Rows in one page, 1 to 200 (default 50)
           offset (integer): Rows to skip before the page starts (default 0)
-          undefined (string)
-          undefined (string)
-          undefined (string)
+          fields (string): Row fields to keep in a list answer, comma separated (at most
+            50). A dot reaches into an object, or into each object of an array (venue.city).
+            A name no row has is a 400 that lists the fields a row has
+          cursor (string): pagination.next_cursor of the previous page, sent with the same
+            other params: the next page of the same stored copy of the list, so a walk never
+            skips or repeats a row when the cache refreshes or the site reorders. A cursor
+            for other params is 400 invalid_cursor; a copy that is gone is 410
+            cursor_expired (start again without cursor)
+          max_age (integer): Serve a stored answer only when it was read at most this many
+            seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
+            other value is 400 invalid_max_age
         """
-        return self._get("/reviews", {"id": id, "geo": geo, "type": type, "page": page, "limit": limit, "offset": offset, undefined: undefined, undefined: undefined, undefined: undefined})
+        return self._get("/reviews", {"id": id, "geo": geo, "type": type, "page": page, "limit": limit, "offset": offset, "fields": fields, "cursor": cursor, "max_age": max_age})
 
-    def search(self, *, q: Optional[str] = None, types: Optional[str] = None, limit: Optional[int] = None, offset: Optional[int] = None, undefined: Optional[str] = None, undefined: Optional[str] = None, undefined: Optional[str] = None) -> Dict[str, Any]:
+    def search(self, *, q: Optional[str] = None, types: Optional[str] = None, limit: Optional[int] = None, offset: Optional[int] = None, fields: Optional[str] = None, cursor: Optional[str] = None, max_age: Optional[int] = None) -> Dict[str, Any]:
         """
         Resolve a place name to its 4 best-matching TripAdvisor geo locations (cities,
         regions, countries), best first: geo_id, name, type, parent, coordinates and URL.
@@ -476,13 +572,21 @@ class TripadvisorClient:
             cruise_line); omit for cities, regions and countries
           limit (integer): Rows in one page, 1 to 200 (default 50)
           offset (integer): Rows to skip before the page starts (default 0)
-          undefined (string)
-          undefined (string)
-          undefined (string)
+          fields (string): Row fields to keep in a list answer, comma separated (at most
+            50). A dot reaches into an object, or into each object of an array (venue.city).
+            A name no row has is a 400 that lists the fields a row has
+          cursor (string): pagination.next_cursor of the previous page, sent with the same
+            other params: the next page of the same stored copy of the list, so a walk never
+            skips or repeats a row when the cache refreshes or the site reorders. A cursor
+            for other params is 400 invalid_cursor; a copy that is gone is 410
+            cursor_expired (start again without cursor)
+          max_age (integer): Serve a stored answer only when it was read at most this many
+            seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
+            other value is 400 invalid_max_age
         """
-        return self._get("/search", {"q": q, "types": types, "limit": limit, "offset": offset, undefined: undefined, undefined: undefined, undefined: undefined})
+        return self._get("/search", {"q": q, "types": types, "limit": limit, "offset": offset, "fields": fields, "cursor": cursor, "max_age": max_age})
 
-    def search_grouped(self, *, q: Optional[str] = None, lat: Optional[str] = None, lng: Optional[str] = None, types: Optional[str] = None, undefined: Optional[str] = None) -> Dict[str, Any]:
+    def search_grouped(self, *, q: Optional[str] = None, lat: Optional[str] = None, lng: Optional[str] = None, types: Optional[str] = None, max_age: Optional[int] = None) -> Dict[str, Any]:
         """
         Resolve a place or venue name to TripAdvisor locations, up to 20 best matches of
         each kind, grouped by kind.
@@ -500,11 +604,13 @@ class TripadvisorClient:
           types (string): optional comma list of kinds to keep: geo, accommodation,
             attraction, attraction_product, eatery, airline, ship, cruise_line (e.g. geo for
             cities and countries only); the filter keeps the ranking of the unfiltered list
-          undefined (string)
+          max_age (integer): Serve a stored answer only when it was read at most this many
+            seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
+            other value is 400 invalid_max_age
         """
-        return self._get("/search-grouped", {"q": q, "lat": lat, "lng": lng, "types": types, undefined: undefined})
+        return self._get("/search-grouped", {"q": q, "lat": lat, "lng": lng, "types": types, "max_age": max_age})
 
-    def search_places(self, *, q: Optional[str] = None, lat: Optional[str] = None, lng: Optional[str] = None, types: Optional[str] = None, undefined: Optional[str] = None) -> Dict[str, Any]:
+    def search_places(self, *, q: Optional[str] = None, lat: Optional[str] = None, lng: Optional[str] = None, types: Optional[str] = None, max_age: Optional[int] = None) -> Dict[str, Any]:
         """
         Resolve a place or venue name to up to 10 TripAdvisor locations of any kind (cities,
         hotels, attractions, tours, restaurants), optionally ranked toward a lat/lng point.
@@ -518,9 +624,11 @@ class TripadvisorClient:
           types (string): optional comma list of kinds to search (geo, accommodation,
             attraction, attraction_product, eatery, airline, ship, cruise_line); omit for
             every kind
-          undefined (string)
+          max_age (integer): Serve a stored answer only when it was read at most this many
+            seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
+            other value is 400 invalid_max_age
         """
-        return self._get("/search-places", {"q": q, "lat": lat, "lng": lng, "types": types, undefined: undefined})
+        return self._get("/search-places", {"q": q, "lat": lat, "lng": lng, "types": types, "max_age": max_age})
 
     def _get(self, path: str, params: Dict[str, Any]) -> Dict[str, Any]:
         query = {}
