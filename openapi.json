@@ -25,8 +25,9 @@
       "get": {
         "operationId": "attractions",
         "summary": "Attractions",
-        "description": "Top attractions in a location in traveler-favorite order, 30 per page.\n\nPage N holds ranks 30*(N-1)+1 to 30*N. The location's geo_id is returned too.\n\nEach successful request uses 5 credits.",
+        "description": "Top attractions in a location in traveler-favorite order, 30 per page.\n\nPage N holds ranks 30*(N-1)+1 to 30*N. The location's geo_id is returned too.\n\nEach successful request uses 5 credits.\n\nAn answer is kept up to 6 hours and given again to the same request; `age` (or the `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or `max_age=0` to read the site now.",
         "x-credits": 5,
+        "x-maviapi-stored-for": 21600,
         "parameters": [
           {
             "name": "geo",
@@ -377,8 +378,9 @@
       "get": {
         "operationId": "attractionsReviewed",
         "summary": "Attractions V2",
-        "description": "Reviewed attractions in a location in traveler-favorite order, 30 site ranks per page, optionally limited to one category.\n\nAttractions with no reviews yet are left out, so a page can hold fewer than 30. Also returns the total count, whether a next page exists and the categories the location offers with their counts.\n\nEach successful request uses 5 credits.",
+        "description": "Reviewed attractions in a location in traveler-favorite order, 30 site ranks per page, optionally limited to one category.\n\nAttractions with no reviews yet are left out, so a page can hold fewer than 30. Also returns the total count, whether a next page exists and the categories the location offers with their counts.\n\nEach successful request uses 5 credits.\n\nAn answer is kept up to 6 hours and given again to the same request; `age` (or the `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or `max_age=0` to read the site now.",
         "x-credits": 5,
+        "x-maviapi-stored-for": 21600,
         "parameters": [
           {
             "name": "geo",
@@ -792,8 +794,9 @@
       "get": {
         "operationId": "explore",
         "summary": "Explore",
-        "description": "Trip planner in one call: a place name or geo_id resolved to its location, then its attractions, hotels or restaurants listed 30 per page.\n\nRows are those of /attractions-reviewed, /hotels or /restaurants-filtered plus type and geo_id. Can attach the newest 15 reviews to the top N rows. An ambiguous or unknown name answers 400 with the candidate places.\n\nEach successful request uses 5 credits.",
+        "description": "Trip planner in one call: a place name or geo_id resolved to its location, then its attractions, hotels or restaurants listed 30 per page.\n\nRows are those of /attractions-reviewed, /hotels or /restaurants-filtered plus type and geo_id. Can attach the newest 15 reviews to the top N rows. An ambiguous or unknown name answers 400 with the candidate places.\n\nEach successful request uses 5 credits.\n\nAn answer is kept up to 6 hours and given again to the same request; `age` (or the `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or `max_age=0` to read the site now.",
         "x-credits": 5,
+        "x-maviapi-stored-for": 21600,
         "parameters": [
           {
             "name": "q",
@@ -1298,8 +1301,9 @@
       "get": {
         "operationId": "geo",
         "summary": "Geo",
-        "description": "One TripAdvisor geo location (city, district, region, country, continent) with its chain of parent locations, nearest first.\n\nancestors run from the nearest parent up to the continent, with \"World\" left out; ancestors_complete is false if the chain could not be followed all the way up. coordinates are null where the site gives none. With `ids`, returns {\"results\": [...]}, one record per id in the order given; an id that fails comes back as {\"geo_id\", \"error\"}.\n\nEach successful request uses 5 credits.",
+        "description": "One TripAdvisor geo location (city, district, region, country, continent) with its chain of parent locations, nearest first.\n\nancestors run from the nearest parent up to the continent, with \"World\" left out; ancestors_complete is false if the chain could not be followed all the way up. coordinates are null where the site gives none. With `ids`, returns {\"results\": [...]}, one record per id in the order given; an id that fails comes back as {\"geo_id\", \"error\"}.\n\nEach successful request uses 5 credits.\n\nAn answer is kept up to 6 hours and given again to the same request; `age` (or the `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or `max_age=0` to read the site now.",
         "x-credits": 5,
+        "x-maviapi-stored-for": 21600,
         "parameters": [
           {
             "name": "geo",
@@ -1597,8 +1601,9 @@
       "get": {
         "operationId": "hotelOffers",
         "summary": "Hotel Offers",
-        "description": "Live hotel price offers for a location and stay dates: the first 30 hotels in traveler-ranked order.\n\nPrices are nightly, in USD, as the site shows them: the lowest partner offer and the featured partner's offer.\n\nEach successful request uses 5 credits.",
+        "description": "Live hotel price offers for a location and stay dates: the first 30 hotels in traveler-ranked order.\n\nPrices are nightly, in USD, as the site shows them: the lowest partner offer and the featured partner's offer.\n\nEach successful request uses 5 credits.\n\nAn answer is kept up to 6 hours and given again to the same request; `age` (or the `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or `max_age=0` to read the site now.",
         "x-credits": 5,
+        "x-maviapi-stored-for": 21600,
         "parameters": [
           {
             "name": "geo",
@@ -1974,8 +1979,9 @@
       "get": {
         "operationId": "hotelOffersAll",
         "summary": "Hotel Offers All",
-        "description": "Every booking-site offer Tripadvisor lists for one hotel and stay (the full \"View all deals\" list), cheapest first.\n\nAlso returns the hotel, the stay, whether partners had finished answering and the partners with no availability. free_cancellation is true when the partner shows it, else null. url is Tripadvisor's redirect link to the partner's property page for these dates and guests (url_type tripadvisor_clickout); the partner's own URL is not handed out. Partners shown can vary with the visitor's country.\n\nEach successful request uses 5 credits.",
+        "description": "Every booking-site offer Tripadvisor lists for one hotel and stay (the full \"View all deals\" list), cheapest first.\n\nAlso returns the hotel, the stay, whether partners had finished answering and the partners with no availability. free_cancellation is true when the partner shows it, else null. url is Tripadvisor's redirect link to the partner's property page for these dates and guests (url_type tripadvisor_clickout); the partner's own URL is not handed out. Partners shown can vary with the visitor's country.\n\nEach successful request uses 5 credits.\n\nAn answer is kept up to 6 hours and given again to the same request; `age` (or the `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or `max_age=0` to read the site now.",
         "x-credits": 5,
+        "x-maviapi-stored-for": 21600,
         "parameters": [
           {
             "name": "hotel_id",
@@ -2409,8 +2415,9 @@
       "get": {
         "operationId": "hotelOffersEveryHotel",
         "summary": "Hotel Offers V2",
-        "description": "Live hotel offers for a location and stay dates: every hotel the location lists, in the chosen order, priced in the requested currency.\n\nSponsored placements are left out. Offer prices are nightly including mandatory fees, and null when no partner has availability. Also returns the site's hotel count for the location and whether partner offers had finished loading.\n\nEach successful request uses 5 credits.",
+        "description": "Live hotel offers for a location and stay dates: every hotel the location lists, in the chosen order, priced in the requested currency.\n\nSponsored placements are left out. Offer prices are nightly including mandatory fees, and null when no partner has availability. Also returns the site's hotel count for the location and whether partner offers had finished loading.\n\nEach successful request uses 5 credits.\n\nAn answer is kept up to 6 hours and given again to the same request; `age` (or the `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or `max_age=0` to read the site now.",
         "x-credits": 5,
+        "x-maviapi-stored-for": 21600,
         "parameters": [
           {
             "name": "geo",
@@ -2823,8 +2830,9 @@
       "get": {
         "operationId": "hotels",
         "summary": "Hotels",
-        "description": "Hotels and other lodging in a location, 30 per page in traveler-ranked order.\n\nSponsored placements are left out. The price is a typical undated USD nightly price band. Also returns the total number of hotels the location holds.\n\nEach successful request uses 5 credits.",
+        "description": "Hotels and other lodging in a location, 30 per page in traveler-ranked order.\n\nSponsored placements are left out. The price is a typical undated USD nightly price band. Also returns the total number of hotels the location holds.\n\nEach successful request uses 5 credits.\n\nAn answer is kept up to 6 hours and given again to the same request; `age` (or the `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or `max_age=0` to read the site now.",
         "x-credits": 5,
+        "x-maviapi-stored-for": 21600,
         "parameters": [
           {
             "name": "geo",
@@ -3325,8 +3333,9 @@
       "get": {
         "operationId": "hotelsAll",
         "summary": "Hotels All",
-        "description": "Up to the first 1000 hotels of a location in one call, in traveler-ranked order.\n\nSame rows as /hotels, sponsored placements left out. The location's total hotel count is returned too and may exceed the rows returned.\n\nEach successful request uses 5 credits.",
+        "description": "Up to the first 1000 hotels of a location in one call, in traveler-ranked order.\n\nSame rows as /hotels, sponsored placements left out. The location's total hotel count is returned too and may exceed the rows returned.\n\nEach successful request uses 5 credits.\n\nAn answer is kept up to 6 hours and given again to the same request; `age` (or the `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or `max_age=0` to read the site now.",
         "x-credits": 5,
+        "x-maviapi-stored-for": 21600,
         "parameters": [
           {
             "name": "geo",
@@ -3813,8 +3822,9 @@
       "get": {
         "operationId": "photos",
         "summary": "Photos",
-        "description": "The first 100 photos of one place (hotel, restaurant or attraction) in gallery order.\n\nAlso returns the place's total photo count. Each photo says who supplied it (TRAVELER, OWNER, MANAGEMENT, ...).\n\nEach successful request uses 5 credits.",
+        "description": "The first 100 photos of one place (hotel, restaurant or attraction) in gallery order.\n\nAlso returns the place's total photo count. Each photo says who supplied it (TRAVELER, OWNER, MANAGEMENT, ...).\n\nEach successful request uses 5 credits.\n\nAn answer is kept up to 6 hours and given again to the same request; `age` (or the `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or `max_age=0` to read the site now.",
         "x-credits": 5,
+        "x-maviapi-stored-for": 21600,
         "parameters": [
           {
             "name": "id",
@@ -4119,8 +4129,9 @@
       "get": {
         "operationId": "photosGallery",
         "summary": "Photos V2",
-        "description": "The photo gallery of one place (hotel, restaurant or attraction), up to 100 photos in gallery order.\n\nAlso returns the place's total photo count. Each photo says who supplied it (TRAVELER, OWNER, MANAGEMENT, ...).\n\nEach successful request uses 5 credits.",
+        "description": "The photo gallery of one place (hotel, restaurant or attraction), up to 100 photos in gallery order.\n\nAlso returns the place's total photo count. Each photo says who supplied it (TRAVELER, OWNER, MANAGEMENT, ...).\n\nEach successful request uses 5 credits.\n\nAn answer is kept up to 6 hours and given again to the same request; `age` (or the `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or `max_age=0` to read the site now.",
         "x-credits": 5,
+        "x-maviapi-stored-for": 21600,
         "parameters": [
           {
             "name": "id",
@@ -4370,8 +4381,9 @@
       "get": {
         "operationId": "place",
         "summary": "Place",
-        "description": "Full detail for one place (hotel, restaurant or attraction), for any place id.\n\nAmenities are given for hotels and cuisines for restaurants.\n\nEach successful request uses 5 credits.",
+        "description": "Full detail for one place (hotel, restaurant or attraction), for any place id.\n\nAmenities are given for hotels and cuisines for restaurants.\n\nEach successful request uses 5 credits.\n\nAn answer is kept up to 6 hours and given again to the same request; `age` (or the `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or `max_age=0` to read the site now.",
         "x-credits": 5,
+        "x-maviapi-stored-for": 21600,
         "parameters": [
           {
             "name": "id",
@@ -4721,8 +4733,9 @@
       "get": {
         "operationId": "placesBatch",
         "summary": "Places Batch",
-        "description": "Full detail for up to 50 places in one call, one record per id in the order given.\n\nAn id that fails gives {id, error:{code, message}} instead of a record (codes: invalid_id, not_found, not_a_place, upstream_error).\n\nEach successful request uses 5 credits.",
+        "description": "Full detail for up to 50 places in one call, one record per id in the order given.\n\nAn id that fails gives {id, error:{code, message}} instead of a record (codes: invalid_id, not_found, not_a_place, upstream_error).\n\nEach successful request uses 5 credits.\n\nAn answer is kept up to 6 hours and given again to the same request; `age` (or the `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or `max_age=0` to read the site now.",
         "x-credits": 5,
+        "x-maviapi-stored-for": 21600,
         "parameters": [
           {
             "name": "ids",
@@ -5265,8 +5278,9 @@
       "get": {
         "operationId": "placesBatchSourced",
         "summary": "Places Batch V2",
-        "description": "Full detail for up to 50 places in one call, like /places-batch, with where each place's coordinates came from.\n\ncoordinates.source is place_page (the place's own page) or city_centre (the centre of its city, for tours and places the site never pinned). coordinates.precise is true only for place_page.\n\nEach successful request uses 5 credits.",
+        "description": "Full detail for up to 50 places in one call, like /places-batch, with where each place's coordinates came from.\n\ncoordinates.source is place_page (the place's own page) or city_centre (the centre of its city, for tours and places the site never pinned). coordinates.precise is true only for place_page.\n\nEach successful request uses 5 credits.\n\nAn answer is kept up to 6 hours and given again to the same request; `age` (or the `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or `max_age=0` to read the site now.",
         "x-credits": 5,
+        "x-maviapi-stored-for": 21600,
         "parameters": [
           {
             "name": "ids",
@@ -5768,8 +5782,9 @@
       "get": {
         "operationId": "placesInArea",
         "summary": "Places In Area",
-        "description": "Attractions, restaurants or hotels inside a map box, in the site's order.\n\nReturns up to 750 attractions or restaurants and up to 100 hotels. Also returns how many places the box holds and whether the site capped that count (750 for attractions and restaurants): zoom in for the rest.\n\nEach successful request uses 5 credits.",
+        "description": "Attractions, restaurants or hotels inside a map box, in the site's order.\n\nReturns up to 750 attractions or restaurants and up to 100 hotels. Also returns how many places the box holds and whether the site capped that count (750 for attractions and restaurants): zoom in for the rest.\n\nEach successful request uses 5 credits.\n\nAn answer is kept up to 6 hours and given again to the same request; `age` (or the `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or `max_age=0` to read the site now.",
         "x-credits": 5,
+        "x-maviapi-stored-for": 21600,
         "parameters": [
           {
             "name": "north",
@@ -6269,8 +6284,9 @@
       "get": {
         "operationId": "restaurants",
         "summary": "Restaurants",
-        "description": "Restaurants in a location, 30 per page in highest-rated order.\n\nAlso returns the total number of restaurants the location lists.\n\nEach successful request uses 5 credits.",
+        "description": "Restaurants in a location, 30 per page in highest-rated order.\n\nAlso returns the total number of restaurants the location lists.\n\nEach successful request uses 5 credits.\n\nAn answer is kept up to 6 hours and given again to the same request; `age` (or the `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or `max_age=0` to read the site now.",
         "x-credits": 5,
+        "x-maviapi-stored-for": 21600,
         "parameters": [
           {
             "name": "geo",
@@ -6714,8 +6730,9 @@
       "get": {
         "operationId": "restaurantsFiltered",
         "summary": "Restaurants V2",
-        "description": "Restaurants in a location, 30 per page in highest-rated order, optionally filtered by cuisine and price range.\n\nOpening hours come per day (mon..sun) as lists of {open, close} slots in HH:MM, empty when closed. Also returns the total matching count, whether a next page exists and the cuisines and price ranges the location offers with their counts.\n\nEach successful request uses 5 credits.",
+        "description": "Restaurants in a location, 30 per page in highest-rated order, optionally filtered by cuisine and price range.\n\nOpening hours come per day (mon..sun) as lists of {open, close} slots in HH:MM, empty when closed. Also returns the total matching count, whether a next page exists and the cuisines and price ranges the location offers with their counts.\n\nEach successful request uses 5 credits.\n\nAn answer is kept up to 6 hours and given again to the same request; `age` (or the `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or `max_age=0` to read the site now.",
         "x-credits": 5,
+        "x-maviapi-stored-for": 21600,
         "parameters": [
           {
             "name": "geo",
@@ -7397,8 +7414,9 @@
       "get": {
         "operationId": "reviews",
         "summary": "Reviews",
-        "description": "Traveler reviews of one place (hotel, restaurant or attraction), newest first, 15 per page.\n\nThe stay or visit date is given as the last day of the month the site shows.\n\nEach successful request uses 5 credits.",
+        "description": "Traveler reviews of one place (hotel, restaurant or attraction), newest first, 15 per page.\n\nThe stay or visit date is given as the last day of the month the site shows.\n\nEach successful request uses 5 credits.\n\nAn answer is kept up to 6 hours and given again to the same request; `age` (or the `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or `max_age=0` to read the site now.",
         "x-credits": 5,
+        "x-maviapi-stored-for": 21600,
         "parameters": [
           {
             "name": "id",
@@ -7742,8 +7760,9 @@
       "get": {
         "operationId": "search",
         "summary": "Search",
-        "description": "Resolve a place name to its 4 best-matching TripAdvisor geo locations (cities, regions, countries), best first: geo_id, name, type, parent, coordinates and URL.\n\nEach successful request uses 5 credits.",
+        "description": "Resolve a place name to its 4 best-matching TripAdvisor geo locations (cities, regions, countries), best first: geo_id, name, type, parent, coordinates and URL.\n\nEach successful request uses 5 credits.\n\nAn answer is kept up to 6 hours and given again to the same request; `age` (or the `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or `max_age=0` to read the site now.",
         "x-credits": 5,
+        "x-maviapi-stored-for": 21600,
         "parameters": [
           {
             "name": "q",
@@ -8046,8 +8065,9 @@
       "get": {
         "operationId": "searchGrouped",
         "summary": "Search V3",
-        "description": "Resolve a place or venue name to TripAdvisor locations, up to 20 best matches of each kind, grouped by kind.\n\nKinds come in this order: cities and regions, hotels, attractions, tours, restaurants, airlines, cruise ships, cruise lines. Results are deduplicated, can be ranked toward a lat/lng point and filtered by kind.\n\nEach successful request uses 5 credits.",
+        "description": "Resolve a place or venue name to TripAdvisor locations, up to 20 best matches of each kind, grouped by kind.\n\nKinds come in this order: cities and regions, hotels, attractions, tours, restaurants, airlines, cruise ships, cruise lines. Results are deduplicated, can be ranked toward a lat/lng point and filtered by kind.\n\nEach successful request uses 5 credits.\n\nAn answer is kept up to 6 hours and given again to the same request; `age` (or the `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or `max_age=0` to read the site now.",
         "x-credits": 5,
+        "x-maviapi-stored-for": 21600,
         "parameters": [
           {
             "name": "q",
@@ -8367,8 +8387,9 @@
       "get": {
         "operationId": "searchPlaces",
         "summary": "Search V2",
-        "description": "Resolve a place or venue name to up to 10 TripAdvisor locations of any kind (cities, hotels, attractions, tours, restaurants), optionally ranked toward a lat/lng point.\n\nEach successful request uses 5 credits.",
+        "description": "Resolve a place or venue name to up to 10 TripAdvisor locations of any kind (cities, hotels, attractions, tours, restaurants), optionally ranked toward a lat/lng point.\n\nEach successful request uses 5 credits.\n\nAn answer is kept up to 6 hours and given again to the same request; `age` (or the `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or `max_age=0` to read the site now.",
         "x-credits": 5,
+        "x-maviapi-stored-for": 21600,
         "parameters": [
           {
             "name": "q",
@@ -8716,7 +8737,7 @@
         "name": "max_age",
         "in": "query",
         "required": false,
-        "description": "Serve a stored answer only when it was read at most this many seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any other value is 400 invalid_max_age.",
+        "description": "Serve a stored answer only when it was read at most this many seconds ago (0 to 86400); older, the site is read again. Without it a stored answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is refresh=true. Any other value is 400 invalid_max_age.",
         "schema": {
           "type": "integer",
           "minimum": 0,

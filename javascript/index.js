@@ -34,6 +34,10 @@ export class TripadvisorClient {
    * Page N holds ranks 30*(N-1)+1 to 30*N. The location's geo_id is returned too.
    *
    * Each successful request uses 5 credits.
+   *
+   * An answer is kept up to 6 hours and given again to the same request; `age` (or the
+   * `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+   * `max_age=0` to read the site now.
    */
   attractions(params = {}) {
     return this.request("/attractions", params, []);
@@ -48,6 +52,10 @@ export class TripadvisorClient {
    * offers with their counts.
    *
    * Each successful request uses 5 credits.
+   *
+   * An answer is kept up to 6 hours and given again to the same request; `age` (or the
+   * `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+   * `max_age=0` to read the site now.
    */
   attractionsReviewed(params = {}) {
     return this.request("/attractions-reviewed", params, []);
@@ -62,6 +70,10 @@ export class TripadvisorClient {
    * unknown name answers 400 with the candidate places.
    *
    * Each successful request uses 5 credits.
+   *
+   * An answer is kept up to 6 hours and given again to the same request; `age` (or the
+   * `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+   * `max_age=0` to read the site now.
    */
   explore(params = {}) {
     return this.request("/explore", params, []);
@@ -78,6 +90,10 @@ export class TripadvisorClient {
    * {"geo_id", "error"}.
    *
    * Each successful request uses 5 credits.
+   *
+   * An answer is kept up to 6 hours and given again to the same request; `age` (or the
+   * `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+   * `max_age=0` to read the site now.
    */
   geo(params = {}) {
     return this.request("/geo", params, []);
@@ -91,6 +107,10 @@ export class TripadvisorClient {
    * featured partner's offer.
    *
    * Each successful request uses 5 credits.
+   *
+   * An answer is kept up to 6 hours and given again to the same request; `age` (or the
+   * `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+   * `max_age=0` to read the site now.
    */
   hotelOffers(params = {}) {
     return this.request("/hotel-offers", params, []);
@@ -107,6 +127,10 @@ export class TripadvisorClient {
    * handed out. Partners shown can vary with the visitor's country.
    *
    * Each successful request uses 5 credits.
+   *
+   * An answer is kept up to 6 hours and given again to the same request; `age` (or the
+   * `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+   * `max_age=0` to read the site now.
    */
   hotelOffersAll(params = {}) {
     return this.request("/hotel-offers-all", params, []);
@@ -121,6 +145,10 @@ export class TripadvisorClient {
    * for the location and whether partner offers had finished loading.
    *
    * Each successful request uses 5 credits.
+   *
+   * An answer is kept up to 6 hours and given again to the same request; `age` (or the
+   * `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+   * `max_age=0` to read the site now.
    */
   hotelOffersEveryHotel(params = {}) {
     return this.request("/hotel-offers-every-hotel", params, []);
@@ -133,6 +161,10 @@ export class TripadvisorClient {
    * band. Also returns the total number of hotels the location holds.
    *
    * Each successful request uses 5 credits.
+   *
+   * An answer is kept up to 6 hours and given again to the same request; `age` (or the
+   * `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+   * `max_age=0` to read the site now.
    */
   hotels(params = {}) {
     return this.request("/hotels", params, []);
@@ -145,6 +177,10 @@ export class TripadvisorClient {
    * count is returned too and may exceed the rows returned.
    *
    * Each successful request uses 5 credits.
+   *
+   * An answer is kept up to 6 hours and given again to the same request; `age` (or the
+   * `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+   * `max_age=0` to read the site now.
    */
   hotelsAll(params = {}) {
     return this.request("/hotels-all", params, []);
@@ -158,6 +194,10 @@ export class TripadvisorClient {
    * (TRAVELER, OWNER, MANAGEMENT, ...).
    *
    * Each successful request uses 5 credits.
+   *
+   * An answer is kept up to 6 hours and given again to the same request; `age` (or the
+   * `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+   * `max_age=0` to read the site now.
    */
   photos(params = {}) {
     return this.request("/photos", params, []);
@@ -171,6 +211,10 @@ export class TripadvisorClient {
    * (TRAVELER, OWNER, MANAGEMENT, ...).
    *
    * Each successful request uses 5 credits.
+   *
+   * An answer is kept up to 6 hours and given again to the same request; `age` (or the
+   * `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+   * `max_age=0` to read the site now.
    */
   photosGallery(params = {}) {
     return this.request("/photos-gallery", params, []);
@@ -182,6 +226,10 @@ export class TripadvisorClient {
    * Amenities are given for hotels and cuisines for restaurants.
    *
    * Each successful request uses 5 credits.
+   *
+   * An answer is kept up to 6 hours and given again to the same request; `age` (or the
+   * `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+   * `max_age=0` to read the site now.
    */
   place(params = {}) {
     return this.request("/place", params, []);
@@ -194,6 +242,10 @@ export class TripadvisorClient {
    * invalid_id, not_found, not_a_place, upstream_error).
    *
    * Each successful request uses 5 credits.
+   *
+   * An answer is kept up to 6 hours and given again to the same request; `age` (or the
+   * `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+   * `max_age=0` to read the site now.
    */
   placesBatch(params = {}) {
     return this.request("/places-batch", params, []);
@@ -208,6 +260,10 @@ export class TripadvisorClient {
    * true only for place_page.
    *
    * Each successful request uses 5 credits.
+   *
+   * An answer is kept up to 6 hours and given again to the same request; `age` (or the
+   * `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+   * `max_age=0` to read the site now.
    */
   placesBatchSourced(params = {}) {
     return this.request("/places-batch-sourced", params, []);
@@ -221,6 +277,10 @@ export class TripadvisorClient {
    * attractions and restaurants): zoom in for the rest.
    *
    * Each successful request uses 5 credits.
+   *
+   * An answer is kept up to 6 hours and given again to the same request; `age` (or the
+   * `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+   * `max_age=0` to read the site now.
    */
   placesInArea(params = {}) {
     return this.request("/places-in-area", params, []);
@@ -232,6 +292,10 @@ export class TripadvisorClient {
    * Also returns the total number of restaurants the location lists.
    *
    * Each successful request uses 5 credits.
+   *
+   * An answer is kept up to 6 hours and given again to the same request; `age` (or the
+   * `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+   * `max_age=0` to read the site now.
    */
   restaurants(params = {}) {
     return this.request("/restaurants", params, []);
@@ -246,6 +310,10 @@ export class TripadvisorClient {
    * and the cuisines and price ranges the location offers with their counts.
    *
    * Each successful request uses 5 credits.
+   *
+   * An answer is kept up to 6 hours and given again to the same request; `age` (or the
+   * `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+   * `max_age=0` to read the site now.
    */
   restaurantsFiltered(params = {}) {
     return this.request("/restaurants-filtered", params, []);
@@ -258,6 +326,10 @@ export class TripadvisorClient {
    * The stay or visit date is given as the last day of the month the site shows.
    *
    * Each successful request uses 5 credits.
+   *
+   * An answer is kept up to 6 hours and given again to the same request; `age` (or the
+   * `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+   * `max_age=0` to read the site now.
    */
   reviews(params = {}) {
     return this.request("/reviews", params, []);
@@ -268,6 +340,10 @@ export class TripadvisorClient {
    * regions, countries), best first: geo_id, name, type, parent, coordinates and URL.
    *
    * Each successful request uses 5 credits.
+   *
+   * An answer is kept up to 6 hours and given again to the same request; `age` (or the
+   * `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+   * `max_age=0` to read the site now.
    */
   search(params = {}) {
     return this.request("/search", params, []);
@@ -282,6 +358,10 @@ export class TripadvisorClient {
    * ranked toward a lat/lng point and filtered by kind.
    *
    * Each successful request uses 5 credits.
+   *
+   * An answer is kept up to 6 hours and given again to the same request; `age` (or the
+   * `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+   * `max_age=0` to read the site now.
    */
   searchGrouped(params = {}) {
     return this.request("/search-grouped", params, []);
@@ -292,6 +372,10 @@ export class TripadvisorClient {
    * hotels, attractions, tours, restaurants), optionally ranked toward a lat/lng point.
    *
    * Each successful request uses 5 credits.
+   *
+   * An answer is kept up to 6 hours and given again to the same request; `age` (or the
+   * `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+   * `max_age=0` to read the site now.
    */
   searchPlaces(params = {}) {
     return this.request("/search-places", params, []);

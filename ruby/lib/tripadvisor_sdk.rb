@@ -39,6 +39,10 @@ module TripadvisorSdk
     #
     # Each successful request uses 5 credits.
     #
+    # An answer is kept up to 6 hours and given again to the same request; `age` (or the
+    # `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+    # `max_age=0` to read the site now.
+    #
     # Parameters:
     #   geo (string): TripAdvisor geo_id of the city, region or country (from /search),
     #     e.g. 187147 for Paris
@@ -55,8 +59,9 @@ module TripadvisorSdk
     #     for other params is 400 invalid_cursor; a copy that is gone is 410
     #     cursor_expired (start again without cursor)
     #   max_age (integer): Serve a stored answer only when it was read at most this many
-    #     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-    #     other value is 400 invalid_max_age
+    #     seconds ago (0 to 86400); older, the site is read again. Without it a stored
+    #     answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+    #     refresh=true. Any other value is 400 invalid_max_age
     def attractions(**params)
       get("/attractions", params, %w[])
     end
@@ -70,6 +75,10 @@ module TripadvisorSdk
     #
     # Each successful request uses 5 credits.
     #
+    # An answer is kept up to 6 hours and given again to the same request; `age` (or the
+    # `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+    # `max_age=0` to read the site now.
+    #
     # Parameters:
     #   geo (string): TripAdvisor geo_id of the city, region or country (from /search),
     #     e.g. 293974 for Istanbul
@@ -80,8 +89,9 @@ module TripadvisorSdk
     #     Workshops, 48 Zoos & Aquariums, 52 Water & Amusement Parks, 53 Casinos &
     #     Gambling, 55 Boat Tours & Water Sports
     #   max_age (integer): Serve a stored answer only when it was read at most this many
-    #     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-    #     other value is 400 invalid_max_age
+    #     seconds ago (0 to 86400); older, the site is read again. Without it a stored
+    #     answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+    #     refresh=true. Any other value is 400 invalid_max_age
     def attractions_reviewed(**params)
       get("/attractions-reviewed", params, %w[])
     end
@@ -94,6 +104,10 @@ module TripadvisorSdk
     # unknown name answers 400 with the candidate places.
     #
     # Each successful request uses 5 credits.
+    #
+    # An answer is kept up to 6 hours and given again to the same request; `age` (or the
+    # `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+    # `max_age=0` to read the site now.
     #
     # Parameters:
     #   q (string): place name (city, region or country), qualified with its region or
@@ -116,8 +130,9 @@ module TripadvisorSdk
     #     for other params is 400 invalid_cursor; a copy that is gone is 410
     #     cursor_expired (start again without cursor)
     #   max_age (integer): Serve a stored answer only when it was read at most this many
-    #     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-    #     other value is 400 invalid_max_age
+    #     seconds ago (0 to 86400); older, the site is read again. Without it a stored
+    #     answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+    #     refresh=true. Any other value is 400 invalid_max_age
     def explore(**params)
       get("/explore", params, %w[])
     end
@@ -133,14 +148,19 @@ module TripadvisorSdk
     #
     # Each successful request uses 5 credits.
     #
+    # An answer is kept up to 6 hours and given again to the same request; `age` (or the
+    # `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+    # `max_age=0` to read the site now.
+    #
     # Parameters:
     #   geo (string): TripAdvisor geo_id of the location, e.g. 15300585 (Muratpasa),
     #     297962 (Antalya), 293969 (Türkiye)
     #   ids (string): comma-separated list of up to 20 geo_ids; when given, overrides
     #     `geo` and returns one record per id
     #   max_age (integer): Serve a stored answer only when it was read at most this many
-    #     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-    #     other value is 400 invalid_max_age
+    #     seconds ago (0 to 86400); older, the site is read again. Without it a stored
+    #     answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+    #     refresh=true. Any other value is 400 invalid_max_age
     def geo(**params)
       get("/geo", params, %w[])
     end
@@ -152,6 +172,10 @@ module TripadvisorSdk
     # featured partner's offer.
     #
     # Each successful request uses 5 credits.
+    #
+    # An answer is kept up to 6 hours and given again to the same request; `age` (or the
+    # `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+    # `max_age=0` to read the site now.
     #
     # Parameters:
     #   geo (string): TripAdvisor geo_id (from /search), e.g. 187147 for Paris
@@ -171,8 +195,9 @@ module TripadvisorSdk
     #     for other params is 400 invalid_cursor; a copy that is gone is 410
     #     cursor_expired (start again without cursor)
     #   max_age (integer): Serve a stored answer only when it was read at most this many
-    #     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-    #     other value is 400 invalid_max_age
+    #     seconds ago (0 to 86400); older, the site is read again. Without it a stored
+    #     answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+    #     refresh=true. Any other value is 400 invalid_max_age
     def hotel_offers(**params)
       get("/hotel-offers", params, %w[])
     end
@@ -188,6 +213,10 @@ module TripadvisorSdk
     #
     # Each successful request uses 5 credits.
     #
+    # An answer is kept up to 6 hours and given again to the same request; `age` (or the
+    # `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+    # `max_age=0` to read the site now.
+    #
     # Parameters:
     #   hotel_id (string): Tripadvisor location id of the hotel (the d-number in a
     #     Hotel_Review URL, or id from /hotels), e.g. 228694
@@ -199,8 +228,9 @@ module TripadvisorSdk
     #   rooms (integer): number of rooms (1-8)
     #   currency (string): ISO 4217 currency code for the prices, e.g. USD, EUR, GBP
     #   max_age (integer): Serve a stored answer only when it was read at most this many
-    #     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-    #     other value is 400 invalid_max_age
+    #     seconds ago (0 to 86400); older, the site is read again. Without it a stored
+    #     answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+    #     refresh=true. Any other value is 400 invalid_max_age
     def hotel_offers_all(**params)
       get("/hotel-offers-all", params, %w[])
     end
@@ -213,6 +243,10 @@ module TripadvisorSdk
     # for the location and whether partner offers had finished loading.
     #
     # Each successful request uses 5 credits.
+    #
+    # An answer is kept up to 6 hours and given again to the same request; `age` (or the
+    # `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+    # `max_age=0` to read the site now.
     #
     # Parameters:
     #   geo (string): TripAdvisor geo_id (from /search), e.g. 187147 Paris, 60763 New
@@ -230,8 +264,9 @@ module TripadvisorSdk
     #     DISTANCE (to the city center). One of: POPULARITY, BEST_VALUE,
     #     PRICE_LOW_TO_HIGH, DISTANCE
     #   max_age (integer): Serve a stored answer only when it was read at most this many
-    #     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-    #     other value is 400 invalid_max_age
+    #     seconds ago (0 to 86400); older, the site is read again. Without it a stored
+    #     answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+    #     refresh=true. Any other value is 400 invalid_max_age
     def hotel_offers_every_hotel(**params)
       get("/hotel-offers-every-hotel", params, %w[])
     end
@@ -242,6 +277,10 @@ module TripadvisorSdk
     # band. Also returns the total number of hotels the location holds.
     #
     # Each successful request uses 5 credits.
+    #
+    # An answer is kept up to 6 hours and given again to the same request; `age` (or the
+    # `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+    # `max_age=0` to read the site now.
     #
     # Parameters:
     #   geo (string): TripAdvisor geo_id of the city, region or country (from /search),
@@ -259,8 +298,9 @@ module TripadvisorSdk
     #     for other params is 400 invalid_cursor; a copy that is gone is 410
     #     cursor_expired (start again without cursor)
     #   max_age (integer): Serve a stored answer only when it was read at most this many
-    #     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-    #     other value is 400 invalid_max_age
+    #     seconds ago (0 to 86400); older, the site is read again. Without it a stored
+    #     answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+    #     refresh=true. Any other value is 400 invalid_max_age
     def hotels(**params)
       get("/hotels", params, %w[])
     end
@@ -271,6 +311,10 @@ module TripadvisorSdk
     # count is returned too and may exceed the rows returned.
     #
     # Each successful request uses 5 credits.
+    #
+    # An answer is kept up to 6 hours and given again to the same request; `age` (or the
+    # `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+    # `max_age=0` to read the site now.
     #
     # Parameters:
     #   geo (string): TripAdvisor geo_id of the city, region or country (from /search),
@@ -286,8 +330,9 @@ module TripadvisorSdk
     #     for other params is 400 invalid_cursor; a copy that is gone is 410
     #     cursor_expired (start again without cursor)
     #   max_age (integer): Serve a stored answer only when it was read at most this many
-    #     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-    #     other value is 400 invalid_max_age
+    #     seconds ago (0 to 86400); older, the site is read again. Without it a stored
+    #     answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+    #     refresh=true. Any other value is 400 invalid_max_age
     def hotels_all(**params)
       get("/hotels-all", params, %w[])
     end
@@ -299,6 +344,10 @@ module TripadvisorSdk
     # (TRAVELER, OWNER, MANAGEMENT, ...).
     #
     # Each successful request uses 5 credits.
+    #
+    # An answer is kept up to 6 hours and given again to the same request; `age` (or the
+    # `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+    # `max_age=0` to read the site now.
     #
     # Parameters:
     #   id (string): TripAdvisor place id (the id the list endpoints return, the d<id>
@@ -314,8 +363,9 @@ module TripadvisorSdk
     #     for other params is 400 invalid_cursor; a copy that is gone is 410
     #     cursor_expired (start again without cursor)
     #   max_age (integer): Serve a stored answer only when it was read at most this many
-    #     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-    #     other value is 400 invalid_max_age
+    #     seconds ago (0 to 86400); older, the site is read again. Without it a stored
+    #     answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+    #     refresh=true. Any other value is 400 invalid_max_age
     def photos(**params)
       get("/photos", params, %w[])
     end
@@ -328,12 +378,17 @@ module TripadvisorSdk
     #
     # Each successful request uses 5 credits.
     #
+    # An answer is kept up to 6 hours and given again to the same request; `age` (or the
+    # `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+    # `max_age=0` to read the site now.
+    #
     # Parameters:
     #   id (string): TripAdvisor place id (the id the list endpoints return, the d<id>
     #     in a place URL), e.g. 250927
     #   max_age (integer): Serve a stored answer only when it was read at most this many
-    #     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-    #     other value is 400 invalid_max_age
+    #     seconds ago (0 to 86400); older, the site is read again. Without it a stored
+    #     answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+    #     refresh=true. Any other value is 400 invalid_max_age
     def photos_gallery(**params)
       get("/photos-gallery", params, %w[])
     end
@@ -344,6 +399,10 @@ module TripadvisorSdk
     #
     # Each successful request uses 5 credits.
     #
+    # An answer is kept up to 6 hours and given again to the same request; `age` (or the
+    # `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+    # `max_age=0` to read the site now.
+    #
     # Parameters:
     #   id (string): TripAdvisor place id (the id field of a list row, the d<id> in a
     #     place URL), e.g. 250927
@@ -353,8 +412,9 @@ module TripadvisorSdk
     #   type (string): hotel, restaurant or attraction; the place's real type wins when
     #     they differ. One of: hotel, restaurant, attraction
     #   max_age (integer): Serve a stored answer only when it was read at most this many
-    #     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-    #     other value is 400 invalid_max_age
+    #     seconds ago (0 to 86400); older, the site is read again. Without it a stored
+    #     answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+    #     refresh=true. Any other value is 400 invalid_max_age
     def place(**params)
       get("/place", params, %w[])
     end
@@ -365,6 +425,10 @@ module TripadvisorSdk
     # invalid_id, not_found, not_a_place, upstream_error).
     #
     # Each successful request uses 5 credits.
+    #
+    # An answer is kept up to 6 hours and given again to the same request; `age` (or the
+    # `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+    # `max_age=0` to read the site now.
     #
     # Parameters:
     #   ids (string): comma list of up to 50 TripAdvisor place ids (hotels, restaurants
@@ -381,8 +445,9 @@ module TripadvisorSdk
     #     for other params is 400 invalid_cursor; a copy that is gone is 410
     #     cursor_expired (start again without cursor)
     #   max_age (integer): Serve a stored answer only when it was read at most this many
-    #     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-    #     other value is 400 invalid_max_age
+    #     seconds ago (0 to 86400); older, the site is read again. Without it a stored
+    #     answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+    #     refresh=true. Any other value is 400 invalid_max_age
     def places_batch(**params)
       get("/places-batch", params, %w[])
     end
@@ -396,13 +461,18 @@ module TripadvisorSdk
     #
     # Each successful request uses 5 credits.
     #
+    # An answer is kept up to 6 hours and given again to the same request; `age` (or the
+    # `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+    # `max_age=0` to read the site now.
+    #
     # Parameters:
     #   ids (string): comma list of up to 50 TripAdvisor place ids (hotels, restaurants
     #     or attractions from any list endpoint)
     #   photos (integer): photos per place, 0 to 20 (0 leaves them out)
     #   max_age (integer): Serve a stored answer only when it was read at most this many
-    #     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-    #     other value is 400 invalid_max_age
+    #     seconds ago (0 to 86400); older, the site is read again. Without it a stored
+    #     answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+    #     refresh=true. Any other value is 400 invalid_max_age
     def places_batch_sourced(**params)
       get("/places-batch-sourced", params, %w[])
     end
@@ -414,6 +484,10 @@ module TripadvisorSdk
     # attractions and restaurants): zoom in for the rest.
     #
     # Each successful request uses 5 credits.
+    #
+    # An answer is kept up to 6 hours and given again to the same request; `age` (or the
+    # `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+    # `max_age=0` to read the site now.
     #
     # Parameters:
     #   north (number): northern edge, latitude in decimal degrees (-90 to 90, above
@@ -435,8 +509,9 @@ module TripadvisorSdk
     #     for other params is 400 invalid_cursor; a copy that is gone is 410
     #     cursor_expired (start again without cursor)
     #   max_age (integer): Serve a stored answer only when it was read at most this many
-    #     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-    #     other value is 400 invalid_max_age
+    #     seconds ago (0 to 86400); older, the site is read again. Without it a stored
+    #     answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+    #     refresh=true. Any other value is 400 invalid_max_age
     def places_in_area(**params)
       get("/places-in-area", params, %w[])
     end
@@ -446,6 +521,10 @@ module TripadvisorSdk
     # Also returns the total number of restaurants the location lists.
     #
     # Each successful request uses 5 credits.
+    #
+    # An answer is kept up to 6 hours and given again to the same request; `age` (or the
+    # `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+    # `max_age=0` to read the site now.
     #
     # Parameters:
     #   geo (string): TripAdvisor geo_id of a city (from /search), e.g. 187147 for Paris
@@ -462,8 +541,9 @@ module TripadvisorSdk
     #     for other params is 400 invalid_cursor; a copy that is gone is 410
     #     cursor_expired (start again without cursor)
     #   max_age (integer): Serve a stored answer only when it was read at most this many
-    #     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-    #     other value is 400 invalid_max_age
+    #     seconds ago (0 to 86400); older, the site is read again. Without it a stored
+    #     answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+    #     refresh=true. Any other value is 400 invalid_max_age
     def restaurants(**params)
       get("/restaurants", params, %w[])
     end
@@ -477,6 +557,10 @@ module TripadvisorSdk
     #
     # Each successful request uses 5 credits.
     #
+    # An answer is kept up to 6 hours and given again to the same request; `age` (or the
+    # `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+    # `max_age=0` to read the site now.
+    #
     # Parameters:
     #   geo (string): TripAdvisor geo_id of a city (from /search), e.g. 293974 for
     #     Istanbul
@@ -486,8 +570,9 @@ module TripadvisorSdk
     #   price (string): optional price range: cheap (Cheap Eats), mid (Mid-range) or
     #     fine (Fine Dining); comma-separate several, e.g. cheap,mid
     #   max_age (integer): Serve a stored answer only when it was read at most this many
-    #     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-    #     other value is 400 invalid_max_age
+    #     seconds ago (0 to 86400); older, the site is read again. Without it a stored
+    #     answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+    #     refresh=true. Any other value is 400 invalid_max_age
     def restaurants_filtered(**params)
       get("/restaurants-filtered", params, %w[])
     end
@@ -498,6 +583,10 @@ module TripadvisorSdk
     # The stay or visit date is given as the last day of the month the site shows.
     #
     # Each successful request uses 5 credits.
+    #
+    # An answer is kept up to 6 hours and given again to the same request; `age` (or the
+    # `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+    # `max_age=0` to read the site now.
     #
     # Parameters:
     #   id (string): TripAdvisor place id (the id from a list endpoint, the d<id> in a
@@ -518,8 +607,9 @@ module TripadvisorSdk
     #     for other params is 400 invalid_cursor; a copy that is gone is 410
     #     cursor_expired (start again without cursor)
     #   max_age (integer): Serve a stored answer only when it was read at most this many
-    #     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-    #     other value is 400 invalid_max_age
+    #     seconds ago (0 to 86400); older, the site is read again. Without it a stored
+    #     answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+    #     refresh=true. Any other value is 400 invalid_max_age
     def reviews(**params)
       get("/reviews", params, %w[])
     end
@@ -528,6 +618,10 @@ module TripadvisorSdk
     # regions, countries), best first: geo_id, name, type, parent, coordinates and URL.
     #
     # Each successful request uses 5 credits.
+    #
+    # An answer is kept up to 6 hours and given again to the same request; `age` (or the
+    # `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+    # `max_age=0` to read the site now.
     #
     # Parameters:
     #   q (string): place name to resolve, e.g. a city or country
@@ -545,8 +639,9 @@ module TripadvisorSdk
     #     for other params is 400 invalid_cursor; a copy that is gone is 410
     #     cursor_expired (start again without cursor)
     #   max_age (integer): Serve a stored answer only when it was read at most this many
-    #     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-    #     other value is 400 invalid_max_age
+    #     seconds ago (0 to 86400); older, the site is read again. Without it a stored
+    #     answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+    #     refresh=true. Any other value is 400 invalid_max_age
     def search(**params)
       get("/search", params, %w[])
     end
@@ -560,6 +655,10 @@ module TripadvisorSdk
     #
     # Each successful request uses 5 credits.
     #
+    # An answer is kept up to 6 hours and given again to the same request; `age` (or the
+    # `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+    # `max_age=0` to read the site now.
+    #
     # Parameters:
     #   q (string): place or venue name, e.g. a city, landmark or hotel
     #   lat (string): optional latitude to rank results near (give together with lng)
@@ -568,8 +667,9 @@ module TripadvisorSdk
     #     attraction, attraction_product, eatery, airline, ship, cruise_line (e.g. geo for
     #     cities and countries only); the filter keeps the ranking of the unfiltered list
     #   max_age (integer): Serve a stored answer only when it was read at most this many
-    #     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-    #     other value is 400 invalid_max_age
+    #     seconds ago (0 to 86400); older, the site is read again. Without it a stored
+    #     answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+    #     refresh=true. Any other value is 400 invalid_max_age
     def search_grouped(**params)
       get("/search-grouped", params, %w[])
     end
@@ -579,6 +679,10 @@ module TripadvisorSdk
     #
     # Each successful request uses 5 credits.
     #
+    # An answer is kept up to 6 hours and given again to the same request; `age` (or the
+    # `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+    # `max_age=0` to read the site now.
+    #
     # Parameters:
     #   q (string): place or venue name, e.g. a city, landmark or hotel
     #   lat (string): optional latitude to rank results near (give together with lng)
@@ -587,8 +691,9 @@ module TripadvisorSdk
     #     attraction, attraction_product, eatery, airline, ship, cruise_line); omit for
     #     every kind
     #   max_age (integer): Serve a stored answer only when it was read at most this many
-    #     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-    #     other value is 400 invalid_max_age
+    #     seconds ago (0 to 86400); older, the site is read again. Without it a stored
+    #     answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+    #     refresh=true. Any other value is 400 invalid_max_age
     def search_places(**params)
       get("/search-places", params, %w[])
     end

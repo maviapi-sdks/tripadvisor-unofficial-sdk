@@ -67,6 +67,10 @@ public class TripadvisorClient {
      *
      * Each successful request uses 5 credits.
      *
+     * An answer is kept up to 6 hours and given again to the same request; `age` (or the
+     * `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+     * `max_age=0` to read the site now.
+     *
      * Parameters:
      *   geo (string): TripAdvisor geo_id of the city, region or country (from /search),
      *     e.g. 187147 for Paris
@@ -83,8 +87,9 @@ public class TripadvisorClient {
      *     for other params is 400 invalid_cursor; a copy that is gone is 410
      *     cursor_expired (start again without cursor)
      *   max_age (integer): Serve a stored answer only when it was read at most this many
-     *     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-     *     other value is 400 invalid_max_age
+     *     seconds ago (0 to 86400); older, the site is read again. Without it a stored
+     *     answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+     *     refresh=true. Any other value is 400 invalid_max_age
      */
     public String attractions(Map<String, Object> params) {
         return get("/attractions", params);
@@ -100,6 +105,10 @@ public class TripadvisorClient {
      *
      * Each successful request uses 5 credits.
      *
+     * An answer is kept up to 6 hours and given again to the same request; `age` (or the
+     * `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+     * `max_age=0` to read the site now.
+     *
      * Parameters:
      *   geo (string): TripAdvisor geo_id of the city, region or country (from /search),
      *     e.g. 293974 for Istanbul
@@ -110,8 +119,9 @@ public class TripadvisorClient {
      *     Workshops, 48 Zoos & Aquariums, 52 Water & Amusement Parks, 53 Casinos &
      *     Gambling, 55 Boat Tours & Water Sports
      *   max_age (integer): Serve a stored answer only when it was read at most this many
-     *     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-     *     other value is 400 invalid_max_age
+     *     seconds ago (0 to 86400); older, the site is read again. Without it a stored
+     *     answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+     *     refresh=true. Any other value is 400 invalid_max_age
      */
     public String attractionsReviewed(Map<String, Object> params) {
         return get("/attractions-reviewed", params);
@@ -126,6 +136,10 @@ public class TripadvisorClient {
      * unknown name answers 400 with the candidate places.
      *
      * Each successful request uses 5 credits.
+     *
+     * An answer is kept up to 6 hours and given again to the same request; `age` (or the
+     * `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+     * `max_age=0` to read the site now.
      *
      * Parameters:
      *   q (string): place name (city, region or country), qualified with its region or
@@ -148,8 +162,9 @@ public class TripadvisorClient {
      *     for other params is 400 invalid_cursor; a copy that is gone is 410
      *     cursor_expired (start again without cursor)
      *   max_age (integer): Serve a stored answer only when it was read at most this many
-     *     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-     *     other value is 400 invalid_max_age
+     *     seconds ago (0 to 86400); older, the site is read again. Without it a stored
+     *     answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+     *     refresh=true. Any other value is 400 invalid_max_age
      */
     public String explore(Map<String, Object> params) {
         return get("/explore", params);
@@ -167,14 +182,19 @@ public class TripadvisorClient {
      *
      * Each successful request uses 5 credits.
      *
+     * An answer is kept up to 6 hours and given again to the same request; `age` (or the
+     * `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+     * `max_age=0` to read the site now.
+     *
      * Parameters:
      *   geo (string): TripAdvisor geo_id of the location, e.g. 15300585 (Muratpasa),
      *     297962 (Antalya), 293969 (Türkiye)
      *   ids (string): comma-separated list of up to 20 geo_ids; when given, overrides
      *     `geo` and returns one record per id
      *   max_age (integer): Serve a stored answer only when it was read at most this many
-     *     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-     *     other value is 400 invalid_max_age
+     *     seconds ago (0 to 86400); older, the site is read again. Without it a stored
+     *     answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+     *     refresh=true. Any other value is 400 invalid_max_age
      */
     public String geo(Map<String, Object> params) {
         return get("/geo", params);
@@ -188,6 +208,10 @@ public class TripadvisorClient {
      * featured partner's offer.
      *
      * Each successful request uses 5 credits.
+     *
+     * An answer is kept up to 6 hours and given again to the same request; `age` (or the
+     * `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+     * `max_age=0` to read the site now.
      *
      * Parameters:
      *   geo (string): TripAdvisor geo_id (from /search), e.g. 187147 for Paris
@@ -207,8 +231,9 @@ public class TripadvisorClient {
      *     for other params is 400 invalid_cursor; a copy that is gone is 410
      *     cursor_expired (start again without cursor)
      *   max_age (integer): Serve a stored answer only when it was read at most this many
-     *     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-     *     other value is 400 invalid_max_age
+     *     seconds ago (0 to 86400); older, the site is read again. Without it a stored
+     *     answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+     *     refresh=true. Any other value is 400 invalid_max_age
      */
     public String hotelOffers(Map<String, Object> params) {
         return get("/hotel-offers", params);
@@ -226,6 +251,10 @@ public class TripadvisorClient {
      *
      * Each successful request uses 5 credits.
      *
+     * An answer is kept up to 6 hours and given again to the same request; `age` (or the
+     * `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+     * `max_age=0` to read the site now.
+     *
      * Parameters:
      *   hotel_id (string): Tripadvisor location id of the hotel (the d-number in a
      *     Hotel_Review URL, or id from /hotels), e.g. 228694
@@ -237,8 +266,9 @@ public class TripadvisorClient {
      *   rooms (integer): number of rooms (1-8)
      *   currency (string): ISO 4217 currency code for the prices, e.g. USD, EUR, GBP
      *   max_age (integer): Serve a stored answer only when it was read at most this many
-     *     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-     *     other value is 400 invalid_max_age
+     *     seconds ago (0 to 86400); older, the site is read again. Without it a stored
+     *     answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+     *     refresh=true. Any other value is 400 invalid_max_age
      */
     public String hotelOffersAll(Map<String, Object> params) {
         return get("/hotel-offers-all", params);
@@ -253,6 +283,10 @@ public class TripadvisorClient {
      * for the location and whether partner offers had finished loading.
      *
      * Each successful request uses 5 credits.
+     *
+     * An answer is kept up to 6 hours and given again to the same request; `age` (or the
+     * `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+     * `max_age=0` to read the site now.
      *
      * Parameters:
      *   geo (string): TripAdvisor geo_id (from /search), e.g. 187147 Paris, 60763 New
@@ -270,8 +304,9 @@ public class TripadvisorClient {
      *     DISTANCE (to the city center). One of: POPULARITY, BEST_VALUE,
      *     PRICE_LOW_TO_HIGH, DISTANCE
      *   max_age (integer): Serve a stored answer only when it was read at most this many
-     *     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-     *     other value is 400 invalid_max_age
+     *     seconds ago (0 to 86400); older, the site is read again. Without it a stored
+     *     answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+     *     refresh=true. Any other value is 400 invalid_max_age
      */
     public String hotelOffersEveryHotel(Map<String, Object> params) {
         return get("/hotel-offers-every-hotel", params);
@@ -284,6 +319,10 @@ public class TripadvisorClient {
      * band. Also returns the total number of hotels the location holds.
      *
      * Each successful request uses 5 credits.
+     *
+     * An answer is kept up to 6 hours and given again to the same request; `age` (or the
+     * `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+     * `max_age=0` to read the site now.
      *
      * Parameters:
      *   geo (string): TripAdvisor geo_id of the city, region or country (from /search),
@@ -301,8 +340,9 @@ public class TripadvisorClient {
      *     for other params is 400 invalid_cursor; a copy that is gone is 410
      *     cursor_expired (start again without cursor)
      *   max_age (integer): Serve a stored answer only when it was read at most this many
-     *     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-     *     other value is 400 invalid_max_age
+     *     seconds ago (0 to 86400); older, the site is read again. Without it a stored
+     *     answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+     *     refresh=true. Any other value is 400 invalid_max_age
      */
     public String hotels(Map<String, Object> params) {
         return get("/hotels", params);
@@ -315,6 +355,10 @@ public class TripadvisorClient {
      * count is returned too and may exceed the rows returned.
      *
      * Each successful request uses 5 credits.
+     *
+     * An answer is kept up to 6 hours and given again to the same request; `age` (or the
+     * `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+     * `max_age=0` to read the site now.
      *
      * Parameters:
      *   geo (string): TripAdvisor geo_id of the city, region or country (from /search),
@@ -330,8 +374,9 @@ public class TripadvisorClient {
      *     for other params is 400 invalid_cursor; a copy that is gone is 410
      *     cursor_expired (start again without cursor)
      *   max_age (integer): Serve a stored answer only when it was read at most this many
-     *     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-     *     other value is 400 invalid_max_age
+     *     seconds ago (0 to 86400); older, the site is read again. Without it a stored
+     *     answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+     *     refresh=true. Any other value is 400 invalid_max_age
      */
     public String hotelsAll(Map<String, Object> params) {
         return get("/hotels-all", params);
@@ -345,6 +390,10 @@ public class TripadvisorClient {
      * (TRAVELER, OWNER, MANAGEMENT, ...).
      *
      * Each successful request uses 5 credits.
+     *
+     * An answer is kept up to 6 hours and given again to the same request; `age` (or the
+     * `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+     * `max_age=0` to read the site now.
      *
      * Parameters:
      *   id (string): TripAdvisor place id (the id the list endpoints return, the d<id>
@@ -360,8 +409,9 @@ public class TripadvisorClient {
      *     for other params is 400 invalid_cursor; a copy that is gone is 410
      *     cursor_expired (start again without cursor)
      *   max_age (integer): Serve a stored answer only when it was read at most this many
-     *     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-     *     other value is 400 invalid_max_age
+     *     seconds ago (0 to 86400); older, the site is read again. Without it a stored
+     *     answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+     *     refresh=true. Any other value is 400 invalid_max_age
      */
     public String photos(Map<String, Object> params) {
         return get("/photos", params);
@@ -376,12 +426,17 @@ public class TripadvisorClient {
      *
      * Each successful request uses 5 credits.
      *
+     * An answer is kept up to 6 hours and given again to the same request; `age` (or the
+     * `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+     * `max_age=0` to read the site now.
+     *
      * Parameters:
      *   id (string): TripAdvisor place id (the id the list endpoints return, the d<id>
      *     in a place URL), e.g. 250927
      *   max_age (integer): Serve a stored answer only when it was read at most this many
-     *     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-     *     other value is 400 invalid_max_age
+     *     seconds ago (0 to 86400); older, the site is read again. Without it a stored
+     *     answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+     *     refresh=true. Any other value is 400 invalid_max_age
      */
     public String photosGallery(Map<String, Object> params) {
         return get("/photos-gallery", params);
@@ -394,6 +449,10 @@ public class TripadvisorClient {
      *
      * Each successful request uses 5 credits.
      *
+     * An answer is kept up to 6 hours and given again to the same request; `age` (or the
+     * `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+     * `max_age=0` to read the site now.
+     *
      * Parameters:
      *   id (string): TripAdvisor place id (the id field of a list row, the d<id> in a
      *     place URL), e.g. 250927
@@ -403,8 +462,9 @@ public class TripadvisorClient {
      *   type (string): hotel, restaurant or attraction; the place's real type wins when
      *     they differ. One of: hotel, restaurant, attraction
      *   max_age (integer): Serve a stored answer only when it was read at most this many
-     *     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-     *     other value is 400 invalid_max_age
+     *     seconds ago (0 to 86400); older, the site is read again. Without it a stored
+     *     answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+     *     refresh=true. Any other value is 400 invalid_max_age
      */
     public String place(Map<String, Object> params) {
         return get("/place", params);
@@ -417,6 +477,10 @@ public class TripadvisorClient {
      * invalid_id, not_found, not_a_place, upstream_error).
      *
      * Each successful request uses 5 credits.
+     *
+     * An answer is kept up to 6 hours and given again to the same request; `age` (or the
+     * `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+     * `max_age=0` to read the site now.
      *
      * Parameters:
      *   ids (string): comma list of up to 50 TripAdvisor place ids (hotels, restaurants
@@ -433,8 +497,9 @@ public class TripadvisorClient {
      *     for other params is 400 invalid_cursor; a copy that is gone is 410
      *     cursor_expired (start again without cursor)
      *   max_age (integer): Serve a stored answer only when it was read at most this many
-     *     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-     *     other value is 400 invalid_max_age
+     *     seconds ago (0 to 86400); older, the site is read again. Without it a stored
+     *     answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+     *     refresh=true. Any other value is 400 invalid_max_age
      */
     public String placesBatch(Map<String, Object> params) {
         return get("/places-batch", params);
@@ -450,13 +515,18 @@ public class TripadvisorClient {
      *
      * Each successful request uses 5 credits.
      *
+     * An answer is kept up to 6 hours and given again to the same request; `age` (or the
+     * `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+     * `max_age=0` to read the site now.
+     *
      * Parameters:
      *   ids (string): comma list of up to 50 TripAdvisor place ids (hotels, restaurants
      *     or attractions from any list endpoint)
      *   photos (integer): photos per place, 0 to 20 (0 leaves them out)
      *   max_age (integer): Serve a stored answer only when it was read at most this many
-     *     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-     *     other value is 400 invalid_max_age
+     *     seconds ago (0 to 86400); older, the site is read again. Without it a stored
+     *     answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+     *     refresh=true. Any other value is 400 invalid_max_age
      */
     public String placesBatchSourced(Map<String, Object> params) {
         return get("/places-batch-sourced", params);
@@ -470,6 +540,10 @@ public class TripadvisorClient {
      * attractions and restaurants): zoom in for the rest.
      *
      * Each successful request uses 5 credits.
+     *
+     * An answer is kept up to 6 hours and given again to the same request; `age` (or the
+     * `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+     * `max_age=0` to read the site now.
      *
      * Parameters:
      *   north (number): northern edge, latitude in decimal degrees (-90 to 90, above
@@ -491,8 +565,9 @@ public class TripadvisorClient {
      *     for other params is 400 invalid_cursor; a copy that is gone is 410
      *     cursor_expired (start again without cursor)
      *   max_age (integer): Serve a stored answer only when it was read at most this many
-     *     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-     *     other value is 400 invalid_max_age
+     *     seconds ago (0 to 86400); older, the site is read again. Without it a stored
+     *     answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+     *     refresh=true. Any other value is 400 invalid_max_age
      */
     public String placesInArea(Map<String, Object> params) {
         return get("/places-in-area", params);
@@ -504,6 +579,10 @@ public class TripadvisorClient {
      * Also returns the total number of restaurants the location lists.
      *
      * Each successful request uses 5 credits.
+     *
+     * An answer is kept up to 6 hours and given again to the same request; `age` (or the
+     * `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+     * `max_age=0` to read the site now.
      *
      * Parameters:
      *   geo (string): TripAdvisor geo_id of a city (from /search), e.g. 187147 for Paris
@@ -520,8 +599,9 @@ public class TripadvisorClient {
      *     for other params is 400 invalid_cursor; a copy that is gone is 410
      *     cursor_expired (start again without cursor)
      *   max_age (integer): Serve a stored answer only when it was read at most this many
-     *     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-     *     other value is 400 invalid_max_age
+     *     seconds ago (0 to 86400); older, the site is read again. Without it a stored
+     *     answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+     *     refresh=true. Any other value is 400 invalid_max_age
      */
     public String restaurants(Map<String, Object> params) {
         return get("/restaurants", params);
@@ -537,6 +617,10 @@ public class TripadvisorClient {
      *
      * Each successful request uses 5 credits.
      *
+     * An answer is kept up to 6 hours and given again to the same request; `age` (or the
+     * `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+     * `max_age=0` to read the site now.
+     *
      * Parameters:
      *   geo (string): TripAdvisor geo_id of a city (from /search), e.g. 293974 for
      *     Istanbul
@@ -546,8 +630,9 @@ public class TripadvisorClient {
      *   price (string): optional price range: cheap (Cheap Eats), mid (Mid-range) or
      *     fine (Fine Dining); comma-separate several, e.g. cheap,mid
      *   max_age (integer): Serve a stored answer only when it was read at most this many
-     *     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-     *     other value is 400 invalid_max_age
+     *     seconds ago (0 to 86400); older, the site is read again. Without it a stored
+     *     answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+     *     refresh=true. Any other value is 400 invalid_max_age
      */
     public String restaurantsFiltered(Map<String, Object> params) {
         return get("/restaurants-filtered", params);
@@ -560,6 +645,10 @@ public class TripadvisorClient {
      * The stay or visit date is given as the last day of the month the site shows.
      *
      * Each successful request uses 5 credits.
+     *
+     * An answer is kept up to 6 hours and given again to the same request; `age` (or the
+     * `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+     * `max_age=0` to read the site now.
      *
      * Parameters:
      *   id (string): TripAdvisor place id (the id from a list endpoint, the d<id> in a
@@ -580,8 +669,9 @@ public class TripadvisorClient {
      *     for other params is 400 invalid_cursor; a copy that is gone is 410
      *     cursor_expired (start again without cursor)
      *   max_age (integer): Serve a stored answer only when it was read at most this many
-     *     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-     *     other value is 400 invalid_max_age
+     *     seconds ago (0 to 86400); older, the site is read again. Without it a stored
+     *     answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+     *     refresh=true. Any other value is 400 invalid_max_age
      */
     public String reviews(Map<String, Object> params) {
         return get("/reviews", params);
@@ -592,6 +682,10 @@ public class TripadvisorClient {
      * regions, countries), best first: geo_id, name, type, parent, coordinates and URL.
      *
      * Each successful request uses 5 credits.
+     *
+     * An answer is kept up to 6 hours and given again to the same request; `age` (or the
+     * `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+     * `max_age=0` to read the site now.
      *
      * Parameters:
      *   q (string): place name to resolve, e.g. a city or country
@@ -609,8 +703,9 @@ public class TripadvisorClient {
      *     for other params is 400 invalid_cursor; a copy that is gone is 410
      *     cursor_expired (start again without cursor)
      *   max_age (integer): Serve a stored answer only when it was read at most this many
-     *     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-     *     other value is 400 invalid_max_age
+     *     seconds ago (0 to 86400); older, the site is read again. Without it a stored
+     *     answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+     *     refresh=true. Any other value is 400 invalid_max_age
      */
     public String search(Map<String, Object> params) {
         return get("/search", params);
@@ -626,6 +721,10 @@ public class TripadvisorClient {
      *
      * Each successful request uses 5 credits.
      *
+     * An answer is kept up to 6 hours and given again to the same request; `age` (or the
+     * `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+     * `max_age=0` to read the site now.
+     *
      * Parameters:
      *   q (string): place or venue name, e.g. a city, landmark or hotel
      *   lat (string): optional latitude to rank results near (give together with lng)
@@ -634,8 +733,9 @@ public class TripadvisorClient {
      *     attraction, attraction_product, eatery, airline, ship, cruise_line (e.g. geo for
      *     cities and countries only); the filter keeps the ranking of the unfiltered list
      *   max_age (integer): Serve a stored answer only when it was read at most this many
-     *     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-     *     other value is 400 invalid_max_age
+     *     seconds ago (0 to 86400); older, the site is read again. Without it a stored
+     *     answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+     *     refresh=true. Any other value is 400 invalid_max_age
      */
     public String searchGrouped(Map<String, Object> params) {
         return get("/search-grouped", params);
@@ -647,6 +747,10 @@ public class TripadvisorClient {
      *
      * Each successful request uses 5 credits.
      *
+     * An answer is kept up to 6 hours and given again to the same request; `age` (or the
+     * `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+     * `max_age=0` to read the site now.
+     *
      * Parameters:
      *   q (string): place or venue name, e.g. a city, landmark or hotel
      *   lat (string): optional latitude to rank results near (give together with lng)
@@ -655,8 +759,9 @@ public class TripadvisorClient {
      *     attraction, attraction_product, eatery, airline, ship, cruise_line); omit for
      *     every kind
      *   max_age (integer): Serve a stored answer only when it was read at most this many
-     *     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-     *     other value is 400 invalid_max_age
+     *     seconds ago (0 to 86400); older, the site is read again. Without it a stored
+     *     answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+     *     refresh=true. Any other value is 400 invalid_max_age
      */
     public String searchPlaces(Map<String, Object> params) {
         return get("/search-places", params);
